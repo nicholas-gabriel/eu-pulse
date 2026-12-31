@@ -6,6 +6,8 @@
 (function () {
   "use strict";
 
+  const DATA_VERSION = "dev";
+
   const PALETTE = {
     navy: "#1b365d",
     navySoft: "rgba(27, 54, 93, 0.12)",
@@ -2992,12 +2994,13 @@
     Chart.defaults.color = PALETTE.inkSecondary;
 
     try {
+      const vq = `?v=${encodeURIComponent(DATA_VERSION)}`;
       const [metaRes, essRes, lfsRes, macroRes, silcRes] = await Promise.all([
-        fetch("./data/processed/metadata.json"),
-        fetch("./data/processed/ess11_country_summary.json"),
-        fetch("./data/processed/lfsa_ergacob_summary.json"),
-        fetch("./data/processed/eurostat_macro_summary.json"),
-        fetch("./data/processed/eurostat_silc_origin_summary.json"),
+        fetch(`./data/processed/metadata.json${vq}`),
+        fetch(`./data/processed/ess11_country_summary.json${vq}`),
+        fetch(`./data/processed/lfsa_ergacob_summary.json${vq}`),
+        fetch(`./data/processed/eurostat_macro_summary.json${vq}`),
+        fetch(`./data/processed/eurostat_silc_origin_summary.json${vq}`),
       ]);
       if (!metaRes.ok || !essRes.ok || !lfsRes.ok || !macroRes.ok || !silcRes.ok) {
         throw new Error(

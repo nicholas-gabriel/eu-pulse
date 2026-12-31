@@ -1,0 +1,69 @@
+name: Deploy European Pulse to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage static site and apply SHA cache-busting
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${GITHUB_SHA::7}"
+
+          rm -rf _site
+          mkdir -p _site/data/processed
+
+          # Copy only public static assets (excludes data/raw/, scripts/, sql/, and dotfiles)
+          cp index.html styles.css app.js _site/
+          cp data/processed/*.json _site/data/processed/
+
+          # Append ?v=<short_sha> to local CSS/JS references in _site/index.html
+          sed -i \
+            -e "s|href=\"\\./styles\\.css\"|href=\"./styles.css?v=${SHORT_SHA}\"|g" \
+            -e "s|src=\"\\./app\\.js\"|src=\"./app.js?v=${SHORT_SHA}\"|g" \
+            _site/index.html
+
+          # Replace DATA_VERSION placeholder in _site/app.js
+          sed -i \
+            "s|const DATA_VERSION = \"dev\";|const DATA_VERSION = \"${SHORT_SHA}\";|g" \
+            _site/app.js
+
+          echo "Cache-busting applied with short SHA: ${SHORT_SHA}"
+          grep -E "styles\.css|app\.js" _site/index.html
+          grep "DATA_VERSION" _site/app.js
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
