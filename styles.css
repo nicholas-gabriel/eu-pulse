@@ -1030,6 +1030,19 @@ details[open] > .details-summary {
   text-align: center;
 }
 
+.footer-meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.footer-meta a:hover {
+  color: var(--accent-navy);
+  text-decoration-color: var(--accent-navy);
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .kpi-grid-4 {

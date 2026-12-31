@@ -392,7 +392,9 @@
         <p>Reproducible ETL: <code>scripts/build_data.py</code> (Python stdlib). Mirror queries: <code>sql/01_ess11_country_summary.sql</code>, <code>sql/02_lfsa_ergacob_summary.sql</code>, <code>sql/03_eurostat_macro_and_silc.sql</code>.</p>
       `,
       footerMeta: (date) =>
-        `European Pulse · Static build · Processed data generated ${date} · Total payload < 1 MB`,
+        `European Pulse · Static build · Processed data generated ${escapeHtml(
+          date
+        )} · Total payload < 1 MB · Built by <a href="https://github.com/nicholas-gabriel" target="_blank" rel="noopener noreferrer">Nicholas Gabriel</a>`,
     },
 
     fr: {
@@ -758,7 +760,9 @@
         <p>ETL reproductible : <code>scripts/build_data.py</code> (stdlib Python). Requêtes miroirs : <code>sql/01_ess11_country_summary.sql</code>, <code>sql/02_lfsa_ergacob_summary.sql</code>, <code>sql/03_eurostat_macro_and_silc.sql</code>.</p>
       `,
       footerMeta: (date) =>
-        `Pouls Européen · Application statique · Données générées le ${date} · Poids total < 1 Mo`,
+        `Pouls Européen · Application statique · Données générées le ${escapeHtml(
+          date
+        )} · Poids total < 1 Mo · Conçu par <a href="https://github.com/nicholas-gabriel" target="_blank" rel="noopener noreferrer">Nicholas Gabriel</a>`,
     },
   };
 
@@ -1495,7 +1499,7 @@
         ${tr.methRepHtml()}
       </div>
     `;
-    els["footer-meta"].textContent = tr.footerMeta(state.data.meta.generated_at);
+    els["footer-meta"].innerHTML = tr.footerMeta(state.data.meta.generated_at);
 
     populateEssIndicatorSelect();
     populateOriginIndicatorSelect();
