@@ -1,0 +1,637 @@
+{
+  "generated_at": "2026-12-30",
+  "sources": {
+    "ess11": {
+      "dataset": "ESS11e04_3",
+      "round": 11,
+      "edition": "4.3",
+      "proddate": "15.12.2026",
+      "fieldwork": [
+        "2023-03-11",
+        "2024-12-01"
+      ],
+      "doi": "10.21338/ess11e04_3",
+      "weight": "anweight",
+      "weight_note": "Single-country, cross-country, and pooled European averages use anweight (= pspwght * pweight). The pooled object is therefore population-weighted across all 30 participating ESS11 countries.",
+      "pct_high_definition": "Weighted percentage of valid respondents selecting 7–10 on the 0–10 scale.",
+      "missing_value_policy": "Strict numeric range filtering: 0 <= value <= 10 for 0–10 items (excludes 77 Refusal, 88 Don't know, 99 No answer) and 1 <= value <= 4 for hincfel (excludes 7, 8, 9). All blank or out-of-range responses are counted in n_missing.",
+      "caveats": {
+        "UA": "Post-stratification adjustment in pspwght/anweight is set to 1.00 for all cases; pweight is based on January 2022 population statistics."
+      }
+    },
+    "lfs": {
+      "dataflow": "ESTAT:LFSA_ERGACOB(1.0)",
+      "last_update": "10/12/26 23:00:00",
+      "years": [
+        1995,
+        2025
+      ],
+      "unit": "Percentage",
+      "freq": "Annual",
+      "geo_count": 38,
+      "unmapped_geos": 0,
+      "flags": {
+        "b": {
+          "en": "Break in time series",
+          "fr": "Rupture de série"
+        },
+        "u": {
+          "en": "Low reliability",
+          "fr": "Faible fiabilité"
+        },
+        "d": {
+          "en": "Definition differs",
+          "fr": "Définition différente"
+        }
+      },
+      "dimensions": {
+        "ages": {
+          "Y20-64": {
+            "en": "20–64 years",
+            "fr": "20–64 ans"
+          },
+          "Y15-64": {
+            "en": "15–64 years",
+            "fr": "15–64 ans"
+          },
+          "Y15-24": {
+            "en": "15–24 years",
+            "fr": "15–24 ans"
+          },
+          "Y25-54": {
+            "en": "25–54 years",
+            "fr": "25–54 ans"
+          },
+          "Y55-64": {
+            "en": "55–64 years",
+            "fr": "55–64 ans"
+          }
+        },
+        "sexes": {
+          "T": {
+            "en": "Total",
+            "fr": "Total"
+          },
+          "M": {
+            "en": "Males",
+            "fr": "Hommes"
+          },
+          "F": {
+            "en": "Females",
+            "fr": "Femmes"
+          }
+        },
+        "c_birth": {
+          "TOTAL": {
+            "en": "Total population",
+            "fr": "Population totale"
+          },
+          "NAT": {
+            "en": "Native-born (reporting country)",
+            "fr": "Nés dans le pays"
+          },
+          "FOR": {
+            "en": "Foreign-born (all)",
+            "fr": "Nés à l'étranger (tous)"
+          },
+          "EU_FOR": {
+            "en": "EU-born (other EU27)",
+            "fr": "Nés dans l'UE (autre État)"
+          },
+          "NON_EU_FOR": {
+            "en": "Non-EU-born",
+            "fr": "Nés hors UE27"
+          }
+        }
+      },
+      "note": "Excludes 'No response' and the redundant 'EU27 (all)' country-of-birth series to keep outputs focused on native vs. foreign-born comparisons. Major break-in-series ('b') transitions occur in 2005 and 2021."
+    }
+  },
+  "countries": {
+    "AT": {
+      "en": "Austria",
+      "fr": "Autriche",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "BA": {
+      "en": "Bosnia and Herzegovina",
+      "fr": "Bosnie-Herzégovine",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "BE": {
+      "en": "Belgium",
+      "fr": "Belgique",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "BG": {
+      "en": "Bulgaria",
+      "fr": "Bulgarie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "CH": {
+      "en": "Switzerland",
+      "fr": "Suisse",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "CY": {
+      "en": "Cyprus",
+      "fr": "Chypre",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "CZ": {
+      "en": "Czechia",
+      "fr": "Tchéquie",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "DE": {
+      "en": "Germany",
+      "fr": "Allemagne",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "DK": {
+      "en": "Denmark",
+      "fr": "Danemark",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "EA21": {
+      "en": "Euro area (21)",
+      "fr": "Zone euro (21)",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": true
+    },
+    "EE": {
+      "en": "Estonia",
+      "fr": "Estonie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "ES": {
+      "en": "Spain",
+      "fr": "Espagne",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "EU27": {
+      "en": "European Union (27)",
+      "fr": "Union européenne (27)",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": true
+    },
+    "FI": {
+      "en": "Finland",
+      "fr": "Finlande",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "FR": {
+      "en": "France",
+      "fr": "France",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "GB": {
+      "en": "United Kingdom",
+      "fr": "Royaume-Uni",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "GR": {
+      "en": "Greece",
+      "fr": "Grèce",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "HR": {
+      "en": "Croatia",
+      "fr": "Croatie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "HU": {
+      "en": "Hungary",
+      "fr": "Hongrie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "IE": {
+      "en": "Ireland",
+      "fr": "Irlande",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "IL": {
+      "en": "Israel",
+      "fr": "Israël",
+      "in_ess": true,
+      "in_lfs": false,
+      "is_aggregate": false
+    },
+    "IS": {
+      "en": "Iceland",
+      "fr": "Islande",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "IT": {
+      "en": "Italy",
+      "fr": "Italie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "LT": {
+      "en": "Lithuania",
+      "fr": "Lituanie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "LU": {
+      "en": "Luxembourg",
+      "fr": "Luxembourg",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "LV": {
+      "en": "Latvia",
+      "fr": "Lettonie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "ME": {
+      "en": "Montenegro",
+      "fr": "Monténégro",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "MK": {
+      "en": "North Macedonia",
+      "fr": "Macédoine du Nord",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "MT": {
+      "en": "Malta",
+      "fr": "Malte",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "NL": {
+      "en": "Netherlands",
+      "fr": "Pays-Bas",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "NO": {
+      "en": "Norway",
+      "fr": "Norvège",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "PL": {
+      "en": "Poland",
+      "fr": "Pologne",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "PT": {
+      "en": "Portugal",
+      "fr": "Portugal",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "RO": {
+      "en": "Romania",
+      "fr": "Roumanie",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "RS": {
+      "en": "Serbia",
+      "fr": "Serbie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "SE": {
+      "en": "Sweden",
+      "fr": "Suède",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "SI": {
+      "en": "Slovenia",
+      "fr": "Slovénie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "SK": {
+      "en": "Slovakia",
+      "fr": "Slovaquie",
+      "in_ess": true,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "TR": {
+      "en": "Türkiye",
+      "fr": "Turquie",
+      "in_ess": false,
+      "in_lfs": true,
+      "is_aggregate": false
+    },
+    "UA": {
+      "en": "Ukraine",
+      "fr": "Ukraine",
+      "in_ess": true,
+      "in_lfs": false,
+      "is_aggregate": false
+    }
+  },
+  "ess_indicators": [
+    {
+      "key": "trstprl",
+      "group": "trust",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Trust in parliament",
+      "fr": "Confiance dans le parlement"
+    },
+    {
+      "key": "trstlgl",
+      "group": "trust",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Trust in the legal system",
+      "fr": "Confiance dans la justice"
+    },
+    {
+      "key": "trstplc",
+      "group": "trust",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Trust in the police",
+      "fr": "Confiance dans la police"
+    },
+    {
+      "key": "trstplt",
+      "group": "trust",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Trust in politicians",
+      "fr": "Confiance dans les responsables politiques"
+    },
+    {
+      "key": "trstprt",
+      "group": "trust",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Trust in political parties",
+      "fr": "Confiance dans les partis politiques"
+    },
+    {
+      "key": "trstep",
+      "group": "trust",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Trust in the European Parliament",
+      "fr": "Confiance dans le Parlement européen"
+    },
+    {
+      "key": "stfeco",
+      "group": "economy_governance",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Satisfaction with the economy",
+      "fr": "Satisfaction à l'égard de l'économie"
+    },
+    {
+      "key": "stfgov",
+      "group": "economy_governance",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Satisfaction with national government",
+      "fr": "Satisfaction à l'égard du gouvernement"
+    },
+    {
+      "key": "stfdem",
+      "group": "economy_governance",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Satisfaction with democracy",
+      "fr": "Satisfaction à l'égard de la démocratie"
+    },
+    {
+      "key": "stflife",
+      "group": "wellbeing_social",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Life satisfaction",
+      "fr": "Satisfaction dans la vie"
+    },
+    {
+      "key": "happy",
+      "group": "wellbeing_social",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Subjective happiness",
+      "fr": "Bonheur subjectif"
+    },
+    {
+      "key": "ppltrst",
+      "group": "wellbeing_social",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "Interpersonal trust",
+      "fr": "Confiance interpersonnelle"
+    },
+    {
+      "key": "stfedu",
+      "group": "public_services",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "State of education",
+      "fr": "État de l'éducation"
+    },
+    {
+      "key": "stfhlth",
+      "group": "public_services",
+      "scale": [
+        0,
+        10
+      ],
+      "missing": [
+        77,
+        88,
+        99
+      ],
+      "en": "State of health services",
+      "fr": "État des services de santé"
+    },
+    {
+      "key": "hincfel",
+      "group": "economy_governance",
+      "scale": [
+        1,
+        4
+      ],
+      "missing": [
+        7,
+        8,
+        9
+      ],
+      "en": "Feeling about household income",
+      "fr": "Perception du revenu du ménage",
+      "categories": {
+        "1": {
+          "en": "Living comfortably on present income",
+          "fr": "Vit confortablement avec son revenu actuel"
+        },
+        "2": {
+          "en": "Coping on present income",
+          "fr": "Se débrouille avec son revenu actuel"
+        },
+        "3": {
+          "en": "Difficult on present income",
+          "fr": "Difficile avec son revenu actuel"
+        },
+        "4": {
+          "en": "Very difficult on present income",
+          "fr": "Très difficile avec son revenu actuel"
+        }
+      }
+    }
+  ]
+}

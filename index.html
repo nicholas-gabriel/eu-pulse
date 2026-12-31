@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>European Pulse — Institutional Data Dashboard</title>
+  <meta name="description" content="Neutral, country-level dashboard combining European Social Survey (ESS Round 11) public perceptions and Eurostat employment rates by country of birth (1995–2025).">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="accent-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="masthead">
+        <p class="kicker" id="txt-kicker">European Institutional Data</p>
+        <h1 class="site-title" id="txt-title">European Pulse</h1>
+        <p class="site-subtitle" id="txt-subtitle">
+          Country-level public perceptions (ESS Round 11) and employment rates by country of birth (Eurostat, 1995–2025).
+        </p>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language selection">
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" aria-label="Dashboard sections">
+      <div class="container tab-bar-inner" role="tablist">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          id="tab-ess"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-ess"
+          data-tab="ess"
+        >
+          <span class="tab-index">01</span>
+          <span id="txt-tab-ess">Public Perceptions (ESS11)</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-lfs"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-lfs"
+          data-tab="lfs"
+        >
+          <span class="tab-index">02</span>
+          <span id="txt-tab-lfs">Employment by Origin (Eurostat)</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-cross"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-cross"
+          data-tab="cross"
+        >
+          <span class="tab-index">03</span>
+          <span id="txt-tab-cross">Perceptions vs. Labor</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+      <span id="txt-loading">Loading pre-aggregated datasets…</span>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PUBLIC PERCEPTIONS & INSTITUTIONAL TRUST (ESS11)             -->
+    <!-- =================================================================== -->
+    <section id="panel-ess" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-ess" hidden>
+      <div class="controls-card">
+        <div class="control-group control-grow">
+          <label for="ess-indicator" class="control-label" id="lbl-ess-indicator">Indicator</label>
+          <select id="ess-indicator" class="control-select"></select>
+        </div>
+
+        <div class="control-group" id="ess-metric-group">
+          <span class="control-label" id="lbl-ess-metric">Metric</span>
+          <div class="segmented" role="group" aria-labelledby="lbl-ess-metric">
+            <button type="button" class="seg-btn is-active" data-metric="mean" aria-pressed="true" id="btn-metric-mean">
+              Weighted Mean (0–10)
+            </button>
+            <button type="button" class="seg-btn" data-metric="pct_high" aria-pressed="false" id="btn-metric-high">
+              % High (7–10)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid kpi-grid-4" id="ess-kpis">
+        <article class="kpi-card">
+          <p class="kpi-label" id="kpi-ess-pooled-lbl">Pooled Benchmark</p>
+          <p class="kpi-value" id="kpi-ess-pooled-val">—</p>
+          <p class="kpi-meta" id="kpi-ess-pooled-meta">anweight · 30 countries</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label" id="kpi-ess-max-lbl">Highest Country</p>
+          <p class="kpi-value" id="kpi-ess-max-val">—</p>
+          <p class="kpi-meta" id="kpi-ess-max-meta">—</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label" id="kpi-ess-min-lbl">Lowest Country</p>
+          <p class="kpi-value" id="kpi-ess-min-val">—</p>
+          <p class="kpi-meta" id="kpi-ess-min-meta">—</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label" id="kpi-ess-n-lbl">Valid Sample</p>
+          <p class="kpi-value" id="kpi-ess-n-val">—</p>
+          <p class="kpi-meta" id="kpi-ess-n-meta">—</p>
+        </article>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="ess-chart-title">—</h2>
+            <p class="card-subtitle" id="ess-chart-subtitle">—</p>
+          </div>
+          <div class="chart-legend-note" id="ess-chart-note"></div>
+        </div>
+        <div class="chart-wrap chart-wrap-ess">
+          <canvas id="ess-chart" aria-label="ESS11 country comparison chart"></canvas>
+        </div>
+        <p class="card-footnote" id="ess-chart-footnote"></p>
+      </div>
+
+      <details class="card table-details">
+        <summary class="details-summary" id="ess-table-summary">Country Comparison Table</summary>
+        <p class="table-details-note" id="ess-table-subtitle">Click column headers to sort. All estimates weighted with anweight.</p>
+        <div class="table-scroll table-scroll-padded">
+          <table class="data-table" id="ess-table">
+            <thead id="ess-table-head"></thead>
+            <tbody id="ess-table-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EMPLOYMENT RATES BY COUNTRY OF BIRTH (EUROSTAT LFSA_ERGACOB) -->
+    <!-- =================================================================== -->
+    <section id="panel-lfs" class="tab-panel" role="tabpanel" aria-labelledby="tab-lfs" hidden>
+      <div class="controls-card">
+        <div class="control-group control-grow">
+          <label for="lfs-geo" class="control-label" id="lbl-lfs-geo">Country / Aggregate</label>
+          <select id="lfs-geo" class="control-select"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="lfs-age" class="control-label" id="lbl-lfs-age">Age Band</label>
+          <select id="lfs-age" class="control-select"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="lfs-sex" class="control-label" id="lbl-lfs-sex">Sex</label>
+          <select id="lfs-sex" class="control-select"></select>
+        </div>
+
+        <div class="control-group control-checkbox">
+          <label class="checkbox-label" for="lfs-show-total">
+            <input type="checkbox" id="lfs-show-total">
+            <span id="lbl-lfs-total">Show Total</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-grid kpi-grid-3" id="lfs-kpis">
+        <article class="kpi-card kpi-card-nat">
+          <p class="kpi-label" id="kpi-lfs-nat-lbl">Native-born (NAT)</p>
+          <div class="kpi-value-row">
+            <p class="kpi-value" id="kpi-lfs-nat-val">—</p>
+            <span class="flag-container" id="kpi-lfs-nat-flags"></span>
+          </div>
+          <p class="kpi-meta" id="kpi-lfs-nat-meta">—</p>
+        </article>
+        <article class="kpi-card kpi-card-for">
+          <p class="kpi-label" id="kpi-lfs-for-lbl">Foreign-born (FOR)</p>
+          <div class="kpi-value-row">
+            <p class="kpi-value" id="kpi-lfs-for-val">—</p>
+            <span class="flag-container" id="kpi-lfs-for-flags"></span>
+          </div>
+          <p class="kpi-meta" id="kpi-lfs-for-meta">—</p>
+        </article>
+        <article class="kpi-card kpi-card-gap">
+          <p class="kpi-label" id="kpi-lfs-gap-lbl">Gap (NAT − FOR)</p>
+          <div class="kpi-value-row">
+            <p class="kpi-value" id="kpi-lfs-gap-val">—</p>
+            <span class="flag-container" id="kpi-lfs-gap-flags"></span>
+          </div>
+          <p class="kpi-meta" id="kpi-lfs-gap-meta">—</p>
+        </article>
+      </div>
+
+      <div id="lfs-flag-alert" class="inline-notice" hidden></div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="lfs-chart-title">—</h2>
+            <p class="card-subtitle" id="lfs-chart-subtitle">—</p>
+          </div>
+        </div>
+        <div id="lfs-legend" class="custom-legend" role="group" aria-label="Series legend"></div>
+        <div class="chart-marker-key" id="lfs-marker-key">
+          <span class="marker-key-item">
+            <span class="dot-sample dot-solid" aria-hidden="true"></span>
+            <span id="txt-key-solid">Standard value</span>
+          </span>
+          <span class="marker-key-item">
+            <span class="dot-sample dot-hollow" aria-hidden="true"></span>
+            <span id="txt-key-hollow">Flagged value (b, d, or u — hover point for details)</span>
+          </span>
+        </div>
+        <div class="chart-wrap chart-wrap-lfs">
+          <canvas id="lfs-chart" aria-label="Eurostat employment rate time series chart"></canvas>
+        </div>
+        <p class="card-footnote" id="lfs-chart-footnote"></p>
+      </div>
+
+      <details class="card table-details">
+        <summary class="details-summary" id="lfs-table-summary">Annual time-series table</summary>
+        <div class="table-scroll table-scroll-padded">
+          <table class="data-table" id="lfs-table">
+            <thead id="lfs-table-head"></thead>
+            <tbody id="lfs-table-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: CROSS-DATASET ANALYSIS (ESS11 VS. EUROSTAT)                  -->
+    <!-- =================================================================== -->
+    <section id="panel-cross" class="tab-panel" role="tabpanel" aria-labelledby="tab-cross" hidden>
+      <div class="controls-card">
+        <div class="control-group control-grow">
+          <label for="cross-x" class="control-label" id="lbl-cross-x">X-axis (Eurostat, Y20-64, Total)</label>
+          <select id="cross-x" class="control-select"></select>
+        </div>
+
+        <div class="control-group control-grow">
+          <label for="cross-y" class="control-label" id="lbl-cross-y">Y-axis (ESS11 mean, 0–10)</label>
+          <select id="cross-y" class="control-select"></select>
+        </div>
+
+        <div class="control-group control-compact">
+          <label for="cross-year" class="control-label" id="lbl-cross-year">Eurostat Year</label>
+          <select id="cross-year" class="control-select"></select>
+        </div>
+
+        <div class="control-group control-compact">
+          <label for="cross-highlight" class="control-label" id="lbl-cross-highlight">Highlight Country</label>
+          <select id="cross-highlight" class="control-select"></select>
+        </div>
+      </div>
+
+      <div class="kpi-grid kpi-grid-3" id="cross-kpis">
+        <article class="kpi-card">
+          <p class="kpi-label" id="kpi-cross-n-lbl">Matched Countries (N)</p>
+          <p class="kpi-value" id="kpi-cross-n-val">—</p>
+          <p class="kpi-meta" id="kpi-cross-n-meta">—</p>
+        </article>
+        <article class="kpi-card kpi-card-nat">
+          <p class="kpi-label" id="kpi-cross-r-lbl">Pearson r</p>
+          <p class="kpi-value" id="kpi-cross-r-val">—</p>
+          <p class="kpi-meta" id="kpi-cross-r-meta">—</p>
+        </article>
+        <article class="kpi-card kpi-card-for">
+          <p class="kpi-label" id="kpi-cross-r2-lbl">R²</p>
+          <p class="kpi-value" id="kpi-cross-r2-val">—</p>
+          <p class="kpi-meta" id="kpi-cross-r2-meta">—</p>
+        </article>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="cross-chart-title">—</h2>
+            <p class="card-subtitle" id="cross-chart-subtitle">—</p>
+          </div>
+        </div>
+        <div class="chart-marker-key" id="cross-marker-key">
+          <span class="marker-key-item">
+            <span class="dot-sample dot-solid" aria-hidden="true"></span>
+            <span id="txt-cross-key-solid">Standard country</span>
+          </span>
+          <span class="marker-key-item">
+            <span class="dot-sample dot-hollow" aria-hidden="true"></span>
+            <span id="txt-cross-key-hollow">Flagged Eurostat value (b, d, u)</span>
+          </span>
+          <span class="marker-key-item">
+            <span class="dot-sample dot-highlight" aria-hidden="true"></span>
+            <span id="txt-cross-key-highlight">Highlighted country</span>
+          </span>
+          <span class="marker-key-item">
+            <span class="line-sample line-ols" aria-hidden="true"></span>
+            <span id="txt-cross-key-ols">OLS linear fit</span>
+          </span>
+        </div>
+        <div class="chart-wrap chart-wrap-cross">
+          <canvas id="cross-chart" aria-label="Cross-dataset scatter plot"></canvas>
+        </div>
+        <div class="eco-callout" id="cross-eco-callout"></div>
+        <p class="card-footnote" id="cross-excluded-note"></p>
+      </div>
+
+      <details class="card table-details">
+        <summary class="details-summary" id="cross-table-summary">Matched Countries Data</summary>
+        <p class="table-details-note" id="cross-table-subtitle">—</p>
+        <div class="table-scroll table-scroll-padded">
+          <table class="data-table" id="cross-table">
+            <thead id="cross-table-head"></thead>
+            <tbody id="cross-table-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- METHODOLOGY & DATA SOURCES                                          -->
+    <!-- =================================================================== -->
+    <footer class="methodology-section">
+      <details class="card methodology-card" open>
+        <summary class="details-summary" id="meth-summary">Methodology, Sources &amp; Limitations</summary>
+        <div class="methodology-grid" id="meth-content"></div>
+      </details>
+      <p class="footer-meta" id="footer-meta"></p>
+    </footer>
+  </main>
+</body>
+</html>

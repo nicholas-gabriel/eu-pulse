@@ -1,0 +1,3166 @@
+{
+  "weight_variable": "anweight",
+  "pooled": {
+    "n_total": 50116,
+    "fieldwork": [
+      "2023-03-11",
+      "2024-12-01"
+    ],
+    "means": {
+      "trstprl": {
+        "mean": 4.21,
+        "n_valid": 49118,
+        "n_missing": 998,
+        "pct_high": 22.0
+      },
+      "trstlgl": {
+        "mean": 5.23,
+        "n_valid": 48967,
+        "n_missing": 1149,
+        "pct_high": 37.8
+      },
+      "trstplc": {
+        "mean": 6.22,
+        "n_valid": 49541,
+        "n_missing": 575,
+        "pct_high": 53.8
+      },
+      "trstplt": {
+        "mean": 3.37,
+        "n_valid": 49337,
+        "n_missing": 779,
+        "pct_high": 10.9
+      },
+      "trstprt": {
+        "mean": 3.36,
+        "n_valid": 49166,
+        "n_missing": 950,
+        "pct_high": 10.0
+      },
+      "trstep": {
+        "mean": 4.4,
+        "n_valid": 46750,
+        "n_missing": 3366,
+        "pct_high": 22.9
+      },
+      "stfeco": {
+        "mean": 4.18,
+        "n_valid": 49232,
+        "n_missing": 884,
+        "pct_high": 18.2
+      },
+      "stfgov": {
+        "mean": 3.78,
+        "n_valid": 48607,
+        "n_missing": 1509,
+        "pct_high": 15.7
+      },
+      "stfdem": {
+        "mean": 4.84,
+        "n_valid": 48383,
+        "n_missing": 1733,
+        "pct_high": 30.6
+      },
+      "stflife": {
+        "mean": 7.01,
+        "n_valid": 49752,
+        "n_missing": 364,
+        "pct_high": 68.0
+      },
+      "happy": {
+        "mean": 7.39,
+        "n_valid": 49897,
+        "n_missing": 219,
+        "pct_high": 74.9
+      },
+      "ppltrst": {
+        "mean": 4.88,
+        "n_valid": 49972,
+        "n_missing": 144,
+        "pct_high": 28.7
+      },
+      "stfedu": {
+        "mean": 4.96,
+        "n_valid": 47809,
+        "n_missing": 2307,
+        "pct_high": 28.9
+      },
+      "stfhlth": {
+        "mean": 5.09,
+        "n_valid": 49674,
+        "n_missing": 442,
+        "pct_high": 32.8
+      }
+    },
+    "hincfel_shares": {
+      "1": 35.4,
+      "2": 44.4,
+      "3": 15.2,
+      "4": 5.0,
+      "n_valid": 49411,
+      "n_missing": 705
+    }
+  },
+  "countries": [
+    {
+      "code": "AT",
+      "n_total": 2354,
+      "fieldwork": [
+        "2023-06-13",
+        "2023-12-03"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 5.25,
+          "n_valid": 2328,
+          "n_missing": 26,
+          "pct_high": 34.2
+        },
+        "trstlgl": {
+          "mean": 6.69,
+          "n_valid": 2339,
+          "n_missing": 15,
+          "pct_high": 63.4
+        },
+        "trstplc": {
+          "mean": 7.12,
+          "n_valid": 2350,
+          "n_missing": 4,
+          "pct_high": 69.9
+        },
+        "trstplt": {
+          "mean": 3.96,
+          "n_valid": 2336,
+          "n_missing": 18,
+          "pct_high": 15.9
+        },
+        "trstprt": {
+          "mean": 3.92,
+          "n_valid": 2333,
+          "n_missing": 21,
+          "pct_high": 16.1
+        },
+        "trstep": {
+          "mean": 4.59,
+          "n_valid": 2281,
+          "n_missing": 73,
+          "pct_high": 26.9
+        },
+        "stfeco": {
+          "mean": 5.57,
+          "n_valid": 2325,
+          "n_missing": 29,
+          "pct_high": 37.5
+        },
+        "stfgov": {
+          "mean": 4.14,
+          "n_valid": 2309,
+          "n_missing": 45,
+          "pct_high": 17.7
+        },
+        "stfdem": {
+          "mean": 5.85,
+          "n_valid": 2317,
+          "n_missing": 37,
+          "pct_high": 47.9
+        },
+        "stflife": {
+          "mean": 7.86,
+          "n_valid": 2346,
+          "n_missing": 8,
+          "pct_high": 85.2
+        },
+        "happy": {
+          "mean": 7.85,
+          "n_valid": 2344,
+          "n_missing": 10,
+          "pct_high": 85.2
+        },
+        "ppltrst": {
+          "mean": 6.02,
+          "n_valid": 2354,
+          "n_missing": 0,
+          "pct_high": 48.3
+        },
+        "stfedu": {
+          "mean": 6.15,
+          "n_valid": 2225,
+          "n_missing": 129,
+          "pct_high": 49.7
+        },
+        "stfhlth": {
+          "mean": 6.59,
+          "n_valid": 2348,
+          "n_missing": 6,
+          "pct_high": 61.2
+        }
+      },
+      "hincfel_shares": {
+        "1": 36.9,
+        "2": 50.4,
+        "3": 10.1,
+        "4": 2.5,
+        "n_valid": 2339,
+        "n_missing": 15
+      }
+    },
+    {
+      "code": "BE",
+      "n_total": 1594,
+      "fieldwork": [
+        "2023-06-28",
+        "2024-02-10"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.63,
+          "n_valid": 1565,
+          "n_missing": 29,
+          "pct_high": 24.5
+        },
+        "trstlgl": {
+          "mean": 5.34,
+          "n_valid": 1581,
+          "n_missing": 13,
+          "pct_high": 38.9
+        },
+        "trstplc": {
+          "mean": 6.53,
+          "n_valid": 1592,
+          "n_missing": 2,
+          "pct_high": 59.7
+        },
+        "trstplt": {
+          "mean": 4.14,
+          "n_valid": 1574,
+          "n_missing": 20,
+          "pct_high": 15.1
+        },
+        "trstprt": {
+          "mean": 3.91,
+          "n_valid": 1567,
+          "n_missing": 27,
+          "pct_high": 11.6
+        },
+        "trstep": {
+          "mean": 4.69,
+          "n_valid": 1556,
+          "n_missing": 38,
+          "pct_high": 27.5
+        },
+        "stfeco": {
+          "mean": 5.03,
+          "n_valid": 1573,
+          "n_missing": 21,
+          "pct_high": 27.2
+        },
+        "stfgov": {
+          "mean": 4.41,
+          "n_valid": 1571,
+          "n_missing": 23,
+          "pct_high": 17.5
+        },
+        "stfdem": {
+          "mean": 5.22,
+          "n_valid": 1570,
+          "n_missing": 24,
+          "pct_high": 34.3
+        },
+        "stflife": {
+          "mean": 7.41,
+          "n_valid": 1593,
+          "n_missing": 1,
+          "pct_high": 78.8
+        },
+        "happy": {
+          "mean": 7.7,
+          "n_valid": 1594,
+          "n_missing": 0,
+          "pct_high": 84.8
+        },
+        "ppltrst": {
+          "mean": 5.39,
+          "n_valid": 1593,
+          "n_missing": 1,
+          "pct_high": 36.7
+        },
+        "stfedu": {
+          "mean": 5.71,
+          "n_valid": 1561,
+          "n_missing": 33,
+          "pct_high": 42.4
+        },
+        "stfhlth": {
+          "mean": 7.2,
+          "n_valid": 1593,
+          "n_missing": 1,
+          "pct_high": 74.1
+        }
+      },
+      "hincfel_shares": {
+        "1": 41.5,
+        "2": 38.7,
+        "3": 14.5,
+        "4": 5.3,
+        "n_valid": 1586,
+        "n_missing": 8
+      }
+    },
+    {
+      "code": "BG",
+      "n_total": 2239,
+      "fieldwork": [
+        "2023-12-09",
+        "2024-03-31"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 2.43,
+          "n_valid": 2216,
+          "n_missing": 23,
+          "pct_high": 3.6
+        },
+        "trstlgl": {
+          "mean": 3.95,
+          "n_valid": 2180,
+          "n_missing": 59,
+          "pct_high": 23.2
+        },
+        "trstplc": {
+          "mean": 5.12,
+          "n_valid": 2216,
+          "n_missing": 23,
+          "pct_high": 35.5
+        },
+        "trstplt": {
+          "mean": 2.17,
+          "n_valid": 2217,
+          "n_missing": 22,
+          "pct_high": 3.0
+        },
+        "trstprt": {
+          "mean": 2.22,
+          "n_valid": 2222,
+          "n_missing": 17,
+          "pct_high": 2.9
+        },
+        "trstep": {
+          "mean": 4.5,
+          "n_valid": 2053,
+          "n_missing": 186,
+          "pct_high": 22.5
+        },
+        "stfeco": {
+          "mean": 3.02,
+          "n_valid": 2196,
+          "n_missing": 43,
+          "pct_high": 4.1
+        },
+        "stfgov": {
+          "mean": 2.68,
+          "n_valid": 2210,
+          "n_missing": 29,
+          "pct_high": 3.4
+        },
+        "stfdem": {
+          "mean": 3.36,
+          "n_valid": 2191,
+          "n_missing": 48,
+          "pct_high": 8.6
+        },
+        "stflife": {
+          "mean": 6.09,
+          "n_valid": 2221,
+          "n_missing": 18,
+          "pct_high": 47.4
+        },
+        "happy": {
+          "mean": 6.33,
+          "n_valid": 2235,
+          "n_missing": 4,
+          "pct_high": 52.0
+        },
+        "ppltrst": {
+          "mean": 3.71,
+          "n_valid": 2233,
+          "n_missing": 6,
+          "pct_high": 14.8
+        },
+        "stfedu": {
+          "mean": 4.15,
+          "n_valid": 2121,
+          "n_missing": 118,
+          "pct_high": 16.3
+        },
+        "stfhlth": {
+          "mean": 3.84,
+          "n_valid": 2233,
+          "n_missing": 6,
+          "pct_high": 14.6
+        }
+      },
+      "hincfel_shares": {
+        "1": 7.2,
+        "2": 43.1,
+        "3": 31.3,
+        "4": 18.4,
+        "n_valid": 2229,
+        "n_missing": 10
+      }
+    },
+    {
+      "code": "CH",
+      "n_total": 1384,
+      "fieldwork": [
+        "2023-03-11",
+        "2024-01-31"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 6.42,
+          "n_valid": 1326,
+          "n_missing": 58,
+          "pct_high": 55.8
+        },
+        "trstlgl": {
+          "mean": 6.85,
+          "n_valid": 1347,
+          "n_missing": 37,
+          "pct_high": 64.6
+        },
+        "trstplc": {
+          "mean": 7.32,
+          "n_valid": 1378,
+          "n_missing": 6,
+          "pct_high": 74.4
+        },
+        "trstplt": {
+          "mean": 5.52,
+          "n_valid": 1335,
+          "n_missing": 49,
+          "pct_high": 33.7
+        },
+        "trstprt": {
+          "mean": 5.31,
+          "n_valid": 1319,
+          "n_missing": 65,
+          "pct_high": 28.7
+        },
+        "trstep": {
+          "mean": 4.92,
+          "n_valid": 1267,
+          "n_missing": 117,
+          "pct_high": 26.8
+        },
+        "stfeco": {
+          "mean": 6.88,
+          "n_valid": 1356,
+          "n_missing": 28,
+          "pct_high": 65.6
+        },
+        "stfgov": {
+          "mean": 6.57,
+          "n_valid": 1334,
+          "n_missing": 50,
+          "pct_high": 59.7
+        },
+        "stfdem": {
+          "mean": 7.53,
+          "n_valid": 1341,
+          "n_missing": 43,
+          "pct_high": 78.3
+        },
+        "stflife": {
+          "mean": 8.11,
+          "n_valid": 1377,
+          "n_missing": 7,
+          "pct_high": 88.6
+        },
+        "happy": {
+          "mean": 8.14,
+          "n_valid": 1380,
+          "n_missing": 4,
+          "pct_high": 90.4
+        },
+        "ppltrst": {
+          "mean": 5.83,
+          "n_valid": 1381,
+          "n_missing": 3,
+          "pct_high": 45.8
+        },
+        "stfedu": {
+          "mean": 6.75,
+          "n_valid": 1296,
+          "n_missing": 88,
+          "pct_high": 62.8
+        },
+        "stfhlth": {
+          "mean": 6.86,
+          "n_valid": 1373,
+          "n_missing": 11,
+          "pct_high": 64.4
+        }
+      },
+      "hincfel_shares": {
+        "1": 55.6,
+        "2": 34.0,
+        "3": 8.8,
+        "4": 1.7,
+        "n_valid": 1367,
+        "n_missing": 17
+      }
+    },
+    {
+      "code": "CY",
+      "n_total": 685,
+      "fieldwork": [
+        "2023-05-20",
+        "2024-06-28"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.86,
+          "n_valid": 676,
+          "n_missing": 9,
+          "pct_high": 12.8
+        },
+        "trstlgl": {
+          "mean": 4.29,
+          "n_valid": 671,
+          "n_missing": 14,
+          "pct_high": 22.6
+        },
+        "trstplc": {
+          "mean": 5.09,
+          "n_valid": 679,
+          "n_missing": 6,
+          "pct_high": 32.7
+        },
+        "trstplt": {
+          "mean": 2.68,
+          "n_valid": 675,
+          "n_missing": 10,
+          "pct_high": 5.2
+        },
+        "trstprt": {
+          "mean": 2.48,
+          "n_valid": 676,
+          "n_missing": 9,
+          "pct_high": 3.7
+        },
+        "trstep": {
+          "mean": 4.49,
+          "n_valid": 633,
+          "n_missing": 52,
+          "pct_high": 23.8
+        },
+        "stfeco": {
+          "mean": 3.62,
+          "n_valid": 676,
+          "n_missing": 9,
+          "pct_high": 10.6
+        },
+        "stfgov": {
+          "mean": 3.93,
+          "n_valid": 650,
+          "n_missing": 35,
+          "pct_high": 12.8
+        },
+        "stfdem": {
+          "mean": 4.41,
+          "n_valid": 667,
+          "n_missing": 18,
+          "pct_high": 18.7
+        },
+        "stflife": {
+          "mean": 6.35,
+          "n_valid": 679,
+          "n_missing": 6,
+          "pct_high": 54.7
+        },
+        "happy": {
+          "mean": 6.99,
+          "n_valid": 680,
+          "n_missing": 5,
+          "pct_high": 67.4
+        },
+        "ppltrst": {
+          "mean": 4.09,
+          "n_valid": 685,
+          "n_missing": 0,
+          "pct_high": 15.0
+        },
+        "stfedu": {
+          "mean": 4.59,
+          "n_valid": 654,
+          "n_missing": 31,
+          "pct_high": 18.6
+        },
+        "stfhlth": {
+          "mean": 5.58,
+          "n_valid": 682,
+          "n_missing": 3,
+          "pct_high": 38.3
+        }
+      },
+      "hincfel_shares": {
+        "1": 28.4,
+        "2": 40.7,
+        "3": 25.3,
+        "4": 5.5,
+        "n_valid": 660,
+        "n_missing": 25
+      }
+    },
+    {
+      "code": "DE",
+      "n_total": 2420,
+      "fieldwork": [
+        "2023-05-12",
+        "2023-12-17"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.73,
+          "n_valid": 2402,
+          "n_missing": 18,
+          "pct_high": 30.0
+        },
+        "trstlgl": {
+          "mean": 6.11,
+          "n_valid": 2401,
+          "n_missing": 19,
+          "pct_high": 52.9
+        },
+        "trstplc": {
+          "mean": 6.99,
+          "n_valid": 2414,
+          "n_missing": 6,
+          "pct_high": 66.4
+        },
+        "trstplt": {
+          "mean": 3.73,
+          "n_valid": 2401,
+          "n_missing": 19,
+          "pct_high": 14.0
+        },
+        "trstprt": {
+          "mean": 3.81,
+          "n_valid": 2391,
+          "n_missing": 29,
+          "pct_high": 12.7
+        },
+        "trstep": {
+          "mean": 4.4,
+          "n_valid": 2357,
+          "n_missing": 63,
+          "pct_high": 24.2
+        },
+        "stfeco": {
+          "mean": 4.56,
+          "n_valid": 2404,
+          "n_missing": 16,
+          "pct_high": 23.7
+        },
+        "stfgov": {
+          "mean": 3.67,
+          "n_valid": 2373,
+          "n_missing": 47,
+          "pct_high": 13.5
+        },
+        "stfdem": {
+          "mean": 5.52,
+          "n_valid": 2399,
+          "n_missing": 21,
+          "pct_high": 44.5
+        },
+        "stflife": {
+          "mean": 7.51,
+          "n_valid": 2418,
+          "n_missing": 2,
+          "pct_high": 75.9
+        },
+        "happy": {
+          "mean": 7.59,
+          "n_valid": 2417,
+          "n_missing": 3,
+          "pct_high": 78.9
+        },
+        "ppltrst": {
+          "mean": 4.91,
+          "n_valid": 2420,
+          "n_missing": 0,
+          "pct_high": 28.7
+        },
+        "stfedu": {
+          "mean": 4.18,
+          "n_valid": 2370,
+          "n_missing": 50,
+          "pct_high": 19.6
+        },
+        "stfhlth": {
+          "mean": 5.12,
+          "n_valid": 2410,
+          "n_missing": 10,
+          "pct_high": 33.0
+        }
+      },
+      "hincfel_shares": {
+        "1": 45.3,
+        "2": 44.9,
+        "3": 8.0,
+        "4": 1.8,
+        "n_valid": 2413,
+        "n_missing": 7
+      }
+    },
+    {
+      "code": "EE",
+      "n_total": 1293,
+      "fieldwork": [
+        "2024-09-17",
+        "2024-12-01"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.53,
+          "n_valid": 1271,
+          "n_missing": 22,
+          "pct_high": 25.7
+        },
+        "trstlgl": {
+          "mean": 6.12,
+          "n_valid": 1267,
+          "n_missing": 26,
+          "pct_high": 52.8
+        },
+        "trstplc": {
+          "mean": 7.37,
+          "n_valid": 1281,
+          "n_missing": 12,
+          "pct_high": 74.7
+        },
+        "trstplt": {
+          "mean": 3.43,
+          "n_valid": 1277,
+          "n_missing": 16,
+          "pct_high": 9.8
+        },
+        "trstprt": {
+          "mean": 3.55,
+          "n_valid": 1264,
+          "n_missing": 29,
+          "pct_high": 9.1
+        },
+        "trstep": {
+          "mean": 4.7,
+          "n_valid": 1206,
+          "n_missing": 87,
+          "pct_high": 29.3
+        },
+        "stfeco": {
+          "mean": 3.84,
+          "n_valid": 1278,
+          "n_missing": 15,
+          "pct_high": 12.6
+        },
+        "stfgov": {
+          "mean": 3.43,
+          "n_valid": 1247,
+          "n_missing": 46,
+          "pct_high": 9.8
+        },
+        "stfdem": {
+          "mean": 5.08,
+          "n_valid": 1227,
+          "n_missing": 66,
+          "pct_high": 35.5
+        },
+        "stflife": {
+          "mean": 6.92,
+          "n_valid": 1291,
+          "n_missing": 2,
+          "pct_high": 66.1
+        },
+        "happy": {
+          "mean": 7.31,
+          "n_valid": 1289,
+          "n_missing": 4,
+          "pct_high": 74.8
+        },
+        "ppltrst": {
+          "mean": 5.58,
+          "n_valid": 1291,
+          "n_missing": 2,
+          "pct_high": 37.7
+        },
+        "stfedu": {
+          "mean": 6.3,
+          "n_valid": 1269,
+          "n_missing": 24,
+          "pct_high": 56.0
+        },
+        "stfhlth": {
+          "mean": 5.69,
+          "n_valid": 1287,
+          "n_missing": 6,
+          "pct_high": 41.0
+        }
+      },
+      "hincfel_shares": {
+        "1": 25.1,
+        "2": 58.1,
+        "3": 14.3,
+        "4": 2.5,
+        "n_valid": 1289,
+        "n_missing": 4
+      }
+    },
+    {
+      "code": "ES",
+      "n_total": 1844,
+      "fieldwork": [
+        "2024-02-12",
+        "2024-06-01"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.29,
+          "n_valid": 1795,
+          "n_missing": 49,
+          "pct_high": 20.9
+        },
+        "trstlgl": {
+          "mean": 5.21,
+          "n_valid": 1818,
+          "n_missing": 26,
+          "pct_high": 34.4
+        },
+        "trstplc": {
+          "mean": 6.92,
+          "n_valid": 1841,
+          "n_missing": 3,
+          "pct_high": 64.8
+        },
+        "trstplt": {
+          "mean": 2.76,
+          "n_valid": 1829,
+          "n_missing": 15,
+          "pct_high": 5.8
+        },
+        "trstprt": {
+          "mean": 2.76,
+          "n_valid": 1824,
+          "n_missing": 20,
+          "pct_high": 5.8
+        },
+        "trstep": {
+          "mean": 4.74,
+          "n_valid": 1722,
+          "n_missing": 122,
+          "pct_high": 26.0
+        },
+        "stfeco": {
+          "mean": 4.32,
+          "n_valid": 1824,
+          "n_missing": 20,
+          "pct_high": 16.8
+        },
+        "stfgov": {
+          "mean": 3.76,
+          "n_valid": 1792,
+          "n_missing": 52,
+          "pct_high": 16.0
+        },
+        "stfdem": {
+          "mean": 4.75,
+          "n_valid": 1806,
+          "n_missing": 38,
+          "pct_high": 26.9
+        },
+        "stflife": {
+          "mean": 7.47,
+          "n_valid": 1835,
+          "n_missing": 9,
+          "pct_high": 78.2
+        },
+        "happy": {
+          "mean": 7.86,
+          "n_valid": 1842,
+          "n_missing": 2,
+          "pct_high": 84.2
+        },
+        "ppltrst": {
+          "mean": 5.27,
+          "n_valid": 1840,
+          "n_missing": 4,
+          "pct_high": 32.3
+        },
+        "stfedu": {
+          "mean": 5.13,
+          "n_valid": 1807,
+          "n_missing": 37,
+          "pct_high": 30.4
+        },
+        "stfhlth": {
+          "mean": 5.5,
+          "n_valid": 1836,
+          "n_missing": 8,
+          "pct_high": 37.0
+        }
+      },
+      "hincfel_shares": {
+        "1": 41.7,
+        "2": 40.5,
+        "3": 14.9,
+        "4": 2.9,
+        "n_valid": 1835,
+        "n_missing": 9
+      }
+    },
+    {
+      "code": "FI",
+      "n_total": 1563,
+      "fieldwork": [
+        "2023-08-10",
+        "2024-01-25"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 6.39,
+          "n_valid": 1559,
+          "n_missing": 4,
+          "pct_high": 56.8
+        },
+        "trstlgl": {
+          "mean": 7.31,
+          "n_valid": 1556,
+          "n_missing": 7,
+          "pct_high": 74.7
+        },
+        "trstplc": {
+          "mean": 8.23,
+          "n_valid": 1562,
+          "n_missing": 1,
+          "pct_high": 88.8
+        },
+        "trstplt": {
+          "mean": 5.27,
+          "n_valid": 1560,
+          "n_missing": 3,
+          "pct_high": 33.0
+        },
+        "trstprt": {
+          "mean": 5.35,
+          "n_valid": 1552,
+          "n_missing": 11,
+          "pct_high": 32.5
+        },
+        "trstep": {
+          "mean": 5.8,
+          "n_valid": 1522,
+          "n_missing": 41,
+          "pct_high": 44.4
+        },
+        "stfeco": {
+          "mean": 5.52,
+          "n_valid": 1552,
+          "n_missing": 11,
+          "pct_high": 36.1
+        },
+        "stfgov": {
+          "mean": 4.78,
+          "n_valid": 1531,
+          "n_missing": 32,
+          "pct_high": 28.3
+        },
+        "stfdem": {
+          "mean": 6.74,
+          "n_valid": 1537,
+          "n_missing": 26,
+          "pct_high": 63.5
+        },
+        "stflife": {
+          "mean": 7.87,
+          "n_valid": 1562,
+          "n_missing": 1,
+          "pct_high": 85.6
+        },
+        "happy": {
+          "mean": 8.04,
+          "n_valid": 1560,
+          "n_missing": 3,
+          "pct_high": 89.4
+        },
+        "ppltrst": {
+          "mean": 6.81,
+          "n_valid": 1561,
+          "n_missing": 2,
+          "pct_high": 67.8
+        },
+        "stfedu": {
+          "mean": 7.29,
+          "n_valid": 1551,
+          "n_missing": 12,
+          "pct_high": 77.4
+        },
+        "stfhlth": {
+          "mean": 6.38,
+          "n_valid": 1560,
+          "n_missing": 3,
+          "pct_high": 57.2
+        }
+      },
+      "hincfel_shares": {
+        "1": 30.4,
+        "2": 56.1,
+        "3": 11.3,
+        "4": 2.2,
+        "n_valid": 1557,
+        "n_missing": 6
+      }
+    },
+    {
+      "code": "FR",
+      "n_total": 1771,
+      "fieldwork": [
+        "2023-08-24",
+        "2024-02-01"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.1,
+          "n_valid": 1727,
+          "n_missing": 44,
+          "pct_high": 17.1
+        },
+        "trstlgl": {
+          "mean": 5.04,
+          "n_valid": 1764,
+          "n_missing": 7,
+          "pct_high": 33.0
+        },
+        "trstplc": {
+          "mean": 6.36,
+          "n_valid": 1767,
+          "n_missing": 4,
+          "pct_high": 55.4
+        },
+        "trstplt": {
+          "mean": 3.74,
+          "n_valid": 1753,
+          "n_missing": 18,
+          "pct_high": 10.1
+        },
+        "trstprt": {
+          "mean": 3.37,
+          "n_valid": 1746,
+          "n_missing": 25,
+          "pct_high": 6.7
+        },
+        "trstep": {
+          "mean": 4.2,
+          "n_valid": 1678,
+          "n_missing": 93,
+          "pct_high": 18.5
+        },
+        "stfeco": {
+          "mean": 3.63,
+          "n_valid": 1721,
+          "n_missing": 50,
+          "pct_high": 9.9
+        },
+        "stfgov": {
+          "mean": 3.71,
+          "n_valid": 1720,
+          "n_missing": 51,
+          "pct_high": 11.7
+        },
+        "stfdem": {
+          "mean": 4.22,
+          "n_valid": 1733,
+          "n_missing": 38,
+          "pct_high": 20.8
+        },
+        "stflife": {
+          "mean": 6.75,
+          "n_valid": 1738,
+          "n_missing": 33,
+          "pct_high": 64.3
+        },
+        "happy": {
+          "mean": 7.43,
+          "n_valid": 1767,
+          "n_missing": 4,
+          "pct_high": 76.5
+        },
+        "ppltrst": {
+          "mean": 4.47,
+          "n_valid": 1760,
+          "n_missing": 11,
+          "pct_high": 19.2
+        },
+        "stfedu": {
+          "mean": 4.58,
+          "n_valid": 1734,
+          "n_missing": 37,
+          "pct_high": 20.1
+        },
+        "stfhlth": {
+          "mean": 5.4,
+          "n_valid": 1758,
+          "n_missing": 13,
+          "pct_high": 38.1
+        }
+      },
+      "hincfel_shares": {
+        "1": 40.1,
+        "2": 45.5,
+        "3": 12.7,
+        "4": 1.7,
+        "n_valid": 1753,
+        "n_missing": 18
+      }
+    },
+    {
+      "code": "GB",
+      "n_total": 1684,
+      "fieldwork": [
+        "2023-07-03",
+        "2023-12-01"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.81,
+          "n_valid": 1642,
+          "n_missing": 42,
+          "pct_high": 15.1
+        },
+        "trstlgl": {
+          "mean": 5.63,
+          "n_valid": 1638,
+          "n_missing": 46,
+          "pct_high": 42.9
+        },
+        "trstplc": {
+          "mean": 5.91,
+          "n_valid": 1663,
+          "n_missing": 21,
+          "pct_high": 47.7
+        },
+        "trstplt": {
+          "mean": 3.05,
+          "n_valid": 1647,
+          "n_missing": 37,
+          "pct_high": 8.1
+        },
+        "trstprt": {
+          "mean": 3.25,
+          "n_valid": 1633,
+          "n_missing": 51,
+          "pct_high": 8.2
+        },
+        "trstep": {
+          "mean": 4.02,
+          "n_valid": 1435,
+          "n_missing": 249,
+          "pct_high": 18.3
+        },
+        "stfeco": {
+          "mean": 3.32,
+          "n_valid": 1658,
+          "n_missing": 26,
+          "pct_high": 8.2
+        },
+        "stfgov": {
+          "mean": 3.05,
+          "n_valid": 1640,
+          "n_missing": 44,
+          "pct_high": 10.1
+        },
+        "stfdem": {
+          "mean": 4.49,
+          "n_valid": 1579,
+          "n_missing": 105,
+          "pct_high": 25.1
+        },
+        "stflife": {
+          "mean": 7.07,
+          "n_valid": 1679,
+          "n_missing": 5,
+          "pct_high": 68.1
+        },
+        "happy": {
+          "mean": 7.5,
+          "n_valid": 1677,
+          "n_missing": 7,
+          "pct_high": 77.8
+        },
+        "ppltrst": {
+          "mean": 5.4,
+          "n_valid": 1680,
+          "n_missing": 4,
+          "pct_high": 36.3
+        },
+        "stfedu": {
+          "mean": 5.38,
+          "n_valid": 1573,
+          "n_missing": 111,
+          "pct_high": 34.5
+        },
+        "stfhlth": {
+          "mean": 4.82,
+          "n_valid": 1672,
+          "n_missing": 12,
+          "pct_high": 28.1
+        }
+      },
+      "hincfel_shares": {
+        "1": 43.6,
+        "2": 39.6,
+        "3": 13.7,
+        "4": 3.1,
+        "n_valid": 1650,
+        "n_missing": 34
+      }
+    },
+    {
+      "code": "GR",
+      "n_total": 2757,
+      "fieldwork": [
+        "2024-02-04",
+        "2024-05-02"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.22,
+          "n_valid": 2739,
+          "n_missing": 18,
+          "pct_high": 7.9
+        },
+        "trstlgl": {
+          "mean": 5.39,
+          "n_valid": 2742,
+          "n_missing": 15,
+          "pct_high": 39.5
+        },
+        "trstplc": {
+          "mean": 5.98,
+          "n_valid": 2744,
+          "n_missing": 13,
+          "pct_high": 50.3
+        },
+        "trstplt": {
+          "mean": 2.69,
+          "n_valid": 2723,
+          "n_missing": 34,
+          "pct_high": 6.0
+        },
+        "trstprt": {
+          "mean": 2.79,
+          "n_valid": 2743,
+          "n_missing": 14,
+          "pct_high": 6.4
+        },
+        "trstep": {
+          "mean": 4.06,
+          "n_valid": 2666,
+          "n_missing": 91,
+          "pct_high": 18.1
+        },
+        "stfeco": {
+          "mean": 3.36,
+          "n_valid": 2736,
+          "n_missing": 21,
+          "pct_high": 7.1
+        },
+        "stfgov": {
+          "mean": 3.57,
+          "n_valid": 2729,
+          "n_missing": 28,
+          "pct_high": 12.5
+        },
+        "stfdem": {
+          "mean": 4.21,
+          "n_valid": 2717,
+          "n_missing": 40,
+          "pct_high": 16.0
+        },
+        "stflife": {
+          "mean": 6.42,
+          "n_valid": 2747,
+          "n_missing": 10,
+          "pct_high": 58.3
+        },
+        "happy": {
+          "mean": 6.8,
+          "n_valid": 2751,
+          "n_missing": 6,
+          "pct_high": 65.3
+        },
+        "ppltrst": {
+          "mean": 4.46,
+          "n_valid": 2747,
+          "n_missing": 10,
+          "pct_high": 16.3
+        },
+        "stfedu": {
+          "mean": 3.74,
+          "n_valid": 2622,
+          "n_missing": 135,
+          "pct_high": 10.4
+        },
+        "stfhlth": {
+          "mean": 3.29,
+          "n_valid": 2748,
+          "n_missing": 9,
+          "pct_high": 7.7
+        }
+      },
+      "hincfel_shares": {
+        "1": 8.9,
+        "2": 46.4,
+        "3": 36.6,
+        "4": 8.2,
+        "n_valid": 2727,
+        "n_missing": 30
+      }
+    },
+    {
+      "code": "HR",
+      "n_total": 1563,
+      "fieldwork": [
+        "2023-06-24",
+        "2024-01-05"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.01,
+          "n_valid": 1525,
+          "n_missing": 38,
+          "pct_high": 10.8
+        },
+        "trstlgl": {
+          "mean": 3.1,
+          "n_valid": 1531,
+          "n_missing": 32,
+          "pct_high": 10.2
+        },
+        "trstplc": {
+          "mean": 5.41,
+          "n_valid": 1550,
+          "n_missing": 13,
+          "pct_high": 36.7
+        },
+        "trstplt": {
+          "mean": 2.0,
+          "n_valid": 1544,
+          "n_missing": 19,
+          "pct_high": 3.3
+        },
+        "trstprt": {
+          "mean": 2.1,
+          "n_valid": 1541,
+          "n_missing": 22,
+          "pct_high": 3.9
+        },
+        "trstep": {
+          "mean": 4.24,
+          "n_valid": 1499,
+          "n_missing": 64,
+          "pct_high": 22.3
+        },
+        "stfeco": {
+          "mean": 3.73,
+          "n_valid": 1510,
+          "n_missing": 53,
+          "pct_high": 12.9
+        },
+        "stfgov": {
+          "mean": 3.33,
+          "n_valid": 1508,
+          "n_missing": 55,
+          "pct_high": 12.8
+        },
+        "stfdem": {
+          "mean": 4.46,
+          "n_valid": 1519,
+          "n_missing": 44,
+          "pct_high": 22.2
+        },
+        "stflife": {
+          "mean": 7.17,
+          "n_valid": 1559,
+          "n_missing": 4,
+          "pct_high": 69.4
+        },
+        "happy": {
+          "mean": 7.53,
+          "n_valid": 1557,
+          "n_missing": 6,
+          "pct_high": 74.7
+        },
+        "ppltrst": {
+          "mean": 4.58,
+          "n_valid": 1559,
+          "n_missing": 4,
+          "pct_high": 22.2
+        },
+        "stfedu": {
+          "mean": 5.86,
+          "n_valid": 1501,
+          "n_missing": 62,
+          "pct_high": 42.3
+        },
+        "stfhlth": {
+          "mean": 5.34,
+          "n_valid": 1549,
+          "n_missing": 14,
+          "pct_high": 39.2
+        }
+      },
+      "hincfel_shares": {
+        "1": 32.6,
+        "2": 50.8,
+        "3": 11.0,
+        "4": 5.6,
+        "n_valid": 1539,
+        "n_missing": 24
+      }
+    },
+    {
+      "code": "HU",
+      "n_total": 2118,
+      "fieldwork": [
+        "2023-05-06",
+        "2023-11-07"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.57,
+          "n_valid": 2083,
+          "n_missing": 35,
+          "pct_high": 27.8
+        },
+        "trstlgl": {
+          "mean": 5.39,
+          "n_valid": 2078,
+          "n_missing": 40,
+          "pct_high": 39.1
+        },
+        "trstplc": {
+          "mean": 6.24,
+          "n_valid": 2093,
+          "n_missing": 25,
+          "pct_high": 52.4
+        },
+        "trstplt": {
+          "mean": 4.12,
+          "n_valid": 2092,
+          "n_missing": 26,
+          "pct_high": 19.8
+        },
+        "trstprt": {
+          "mean": 4.06,
+          "n_valid": 2083,
+          "n_missing": 35,
+          "pct_high": 19.5
+        },
+        "trstep": {
+          "mean": 4.82,
+          "n_valid": 2047,
+          "n_missing": 71,
+          "pct_high": 27.2
+        },
+        "stfeco": {
+          "mean": 4.2,
+          "n_valid": 2090,
+          "n_missing": 28,
+          "pct_high": 20.7
+        },
+        "stfgov": {
+          "mean": 4.3,
+          "n_valid": 2079,
+          "n_missing": 39,
+          "pct_high": 24.9
+        },
+        "stfdem": {
+          "mean": 4.35,
+          "n_valid": 2059,
+          "n_missing": 59,
+          "pct_high": 24.8
+        },
+        "stflife": {
+          "mean": 6.64,
+          "n_valid": 2102,
+          "n_missing": 16,
+          "pct_high": 59.3
+        },
+        "happy": {
+          "mean": 7.22,
+          "n_valid": 2112,
+          "n_missing": 6,
+          "pct_high": 69.4
+        },
+        "ppltrst": {
+          "mean": 4.52,
+          "n_valid": 2114,
+          "n_missing": 4,
+          "pct_high": 26.3
+        },
+        "stfedu": {
+          "mean": 4.06,
+          "n_valid": 1961,
+          "n_missing": 157,
+          "pct_high": 17.9
+        },
+        "stfhlth": {
+          "mean": 3.62,
+          "n_valid": 2092,
+          "n_missing": 26,
+          "pct_high": 14.9
+        }
+      },
+      "hincfel_shares": {
+        "1": 14.4,
+        "2": 60.3,
+        "3": 21.1,
+        "4": 4.3,
+        "n_valid": 2096,
+        "n_missing": 22
+      }
+    },
+    {
+      "code": "IE",
+      "n_total": 2017,
+      "fieldwork": [
+        "2023-06-27",
+        "2024-01-03"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 5.04,
+          "n_valid": 1935,
+          "n_missing": 82,
+          "pct_high": 33.1
+        },
+        "trstlgl": {
+          "mean": 5.71,
+          "n_valid": 1963,
+          "n_missing": 54,
+          "pct_high": 44.7
+        },
+        "trstplc": {
+          "mean": 6.35,
+          "n_valid": 1999,
+          "n_missing": 18,
+          "pct_high": 56.6
+        },
+        "trstplt": {
+          "mean": 4.23,
+          "n_valid": 1967,
+          "n_missing": 50,
+          "pct_high": 18.5
+        },
+        "trstprt": {
+          "mean": 4.19,
+          "n_valid": 1956,
+          "n_missing": 61,
+          "pct_high": 17.1
+        },
+        "trstep": {
+          "mean": 5.18,
+          "n_valid": 1846,
+          "n_missing": 171,
+          "pct_high": 34.7
+        },
+        "stfeco": {
+          "mean": 5.29,
+          "n_valid": 1997,
+          "n_missing": 20,
+          "pct_high": 33.6
+        },
+        "stfgov": {
+          "mean": 4.95,
+          "n_valid": 1978,
+          "n_missing": 39,
+          "pct_high": 29.9
+        },
+        "stfdem": {
+          "mean": 5.88,
+          "n_valid": 1928,
+          "n_missing": 89,
+          "pct_high": 45.6
+        },
+        "stflife": {
+          "mean": 7.38,
+          "n_valid": 2002,
+          "n_missing": 15,
+          "pct_high": 74.8
+        },
+        "happy": {
+          "mean": 7.71,
+          "n_valid": 2016,
+          "n_missing": 1,
+          "pct_high": 81.5
+        },
+        "ppltrst": {
+          "mean": 5.44,
+          "n_valid": 2013,
+          "n_missing": 4,
+          "pct_high": 40.1
+        },
+        "stfedu": {
+          "mean": 6.81,
+          "n_valid": 1953,
+          "n_missing": 64,
+          "pct_high": 65.9
+        },
+        "stfhlth": {
+          "mean": 4.57,
+          "n_valid": 2002,
+          "n_missing": 15,
+          "pct_high": 23.3
+        }
+      },
+      "hincfel_shares": {
+        "1": 41.5,
+        "2": 40.7,
+        "3": 12.7,
+        "4": 5.1,
+        "n_valid": 2007,
+        "n_missing": 10
+      }
+    },
+    {
+      "code": "IL",
+      "n_total": 906,
+      "fieldwork": [
+        "2023-12-06",
+        "2024-10-30"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.86,
+          "n_valid": 872,
+          "n_missing": 34,
+          "pct_high": 18.9
+        },
+        "trstlgl": {
+          "mean": 4.55,
+          "n_valid": 875,
+          "n_missing": 31,
+          "pct_high": 30.8
+        },
+        "trstplc": {
+          "mean": 4.75,
+          "n_valid": 878,
+          "n_missing": 28,
+          "pct_high": 30.8
+        },
+        "trstplt": {
+          "mean": 3.22,
+          "n_valid": 878,
+          "n_missing": 28,
+          "pct_high": 11.1
+        },
+        "trstprt": {
+          "mean": 3.35,
+          "n_valid": 873,
+          "n_missing": 33,
+          "pct_high": 10.8
+        },
+        "trstep": {
+          "mean": 2.84,
+          "n_valid": 742,
+          "n_missing": 164,
+          "pct_high": 10.0
+        },
+        "stfeco": {
+          "mean": 4.67,
+          "n_valid": 884,
+          "n_missing": 22,
+          "pct_high": 27.6
+        },
+        "stfgov": {
+          "mean": 3.84,
+          "n_valid": 860,
+          "n_missing": 46,
+          "pct_high": 22.5
+        },
+        "stfdem": {
+          "mean": 4.25,
+          "n_valid": 858,
+          "n_missing": 48,
+          "pct_high": 24.3
+        },
+        "stflife": {
+          "mean": 7.12,
+          "n_valid": 902,
+          "n_missing": 4,
+          "pct_high": 71.0
+        },
+        "happy": {
+          "mean": 7.41,
+          "n_valid": 903,
+          "n_missing": 3,
+          "pct_high": 75.9
+        },
+        "ppltrst": {
+          "mean": 5.18,
+          "n_valid": 903,
+          "n_missing": 3,
+          "pct_high": 35.9
+        },
+        "stfedu": {
+          "mean": 5.28,
+          "n_valid": 882,
+          "n_missing": 24,
+          "pct_high": 31.0
+        },
+        "stfhlth": {
+          "mean": 6.5,
+          "n_valid": 891,
+          "n_missing": 15,
+          "pct_high": 54.6
+        }
+      },
+      "hincfel_shares": {
+        "1": 34.0,
+        "2": 43.0,
+        "3": 15.9,
+        "4": 7.1,
+        "n_valid": 854,
+        "n_missing": 52
+      }
+    },
+    {
+      "code": "IS",
+      "n_total": 842,
+      "fieldwork": [
+        "2024-02-23",
+        "2024-06-09"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 5.46,
+          "n_valid": 834,
+          "n_missing": 8,
+          "pct_high": 39.8
+        },
+        "trstlgl": {
+          "mean": 5.97,
+          "n_valid": 834,
+          "n_missing": 8,
+          "pct_high": 50.2
+        },
+        "trstplc": {
+          "mean": 7.1,
+          "n_valid": 838,
+          "n_missing": 4,
+          "pct_high": 70.3
+        },
+        "trstplt": {
+          "mean": 4.65,
+          "n_valid": 828,
+          "n_missing": 14,
+          "pct_high": 24.0
+        },
+        "trstprt": {
+          "mean": 4.54,
+          "n_valid": 826,
+          "n_missing": 16,
+          "pct_high": 22.1
+        },
+        "trstep": {
+          "mean": 5.59,
+          "n_valid": 732,
+          "n_missing": 110,
+          "pct_high": 42.7
+        },
+        "stfeco": {
+          "mean": 4.43,
+          "n_valid": 830,
+          "n_missing": 12,
+          "pct_high": 21.2
+        },
+        "stfgov": {
+          "mean": 4.12,
+          "n_valid": 819,
+          "n_missing": 23,
+          "pct_high": 18.7
+        },
+        "stfdem": {
+          "mean": 5.83,
+          "n_valid": 823,
+          "n_missing": 19,
+          "pct_high": 48.6
+        },
+        "stflife": {
+          "mean": 7.74,
+          "n_valid": 840,
+          "n_missing": 2,
+          "pct_high": 82.4
+        },
+        "happy": {
+          "mean": 7.96,
+          "n_valid": 840,
+          "n_missing": 2,
+          "pct_high": 87.4
+        },
+        "ppltrst": {
+          "mean": 6.47,
+          "n_valid": 842,
+          "n_missing": 0,
+          "pct_high": 59.7
+        },
+        "stfedu": {
+          "mean": 6.29,
+          "n_valid": 825,
+          "n_missing": 17,
+          "pct_high": 56.6
+        },
+        "stfhlth": {
+          "mean": 5.23,
+          "n_valid": 838,
+          "n_missing": 4,
+          "pct_high": 32.3
+        }
+      },
+      "hincfel_shares": {
+        "1": 60.6,
+        "2": 29.6,
+        "3": 8.1,
+        "4": 1.7,
+        "n_valid": 836,
+        "n_missing": 6
+      }
+    },
+    {
+      "code": "IT",
+      "n_total": 2865,
+      "fieldwork": [
+        "2023-10-11",
+        "2024-04-13"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.3,
+          "n_valid": 2809,
+          "n_missing": 56,
+          "pct_high": 18.7
+        },
+        "trstlgl": {
+          "mean": 5.41,
+          "n_valid": 2805,
+          "n_missing": 60,
+          "pct_high": 36.1
+        },
+        "trstplc": {
+          "mean": 6.54,
+          "n_valid": 2825,
+          "n_missing": 40,
+          "pct_high": 57.9
+        },
+        "trstplt": {
+          "mean": 3.29,
+          "n_valid": 2822,
+          "n_missing": 43,
+          "pct_high": 7.4
+        },
+        "trstprt": {
+          "mean": 3.26,
+          "n_valid": 2818,
+          "n_missing": 47,
+          "pct_high": 7.2
+        },
+        "trstep": {
+          "mean": 4.52,
+          "n_valid": 2731,
+          "n_missing": 134,
+          "pct_high": 19.8
+        },
+        "stfeco": {
+          "mean": 4.0,
+          "n_valid": 2824,
+          "n_missing": 41,
+          "pct_high": 11.9
+        },
+        "stfgov": {
+          "mean": 4.13,
+          "n_valid": 2711,
+          "n_missing": 154,
+          "pct_high": 16.2
+        },
+        "stfdem": {
+          "mean": 4.92,
+          "n_valid": 2759,
+          "n_missing": 106,
+          "pct_high": 24.9
+        },
+        "stflife": {
+          "mean": 6.66,
+          "n_valid": 2811,
+          "n_missing": 54,
+          "pct_high": 61.5
+        },
+        "happy": {
+          "mean": 6.87,
+          "n_valid": 2845,
+          "n_missing": 20,
+          "pct_high": 65.3
+        },
+        "ppltrst": {
+          "mean": 4.49,
+          "n_valid": 2852,
+          "n_missing": 13,
+          "pct_high": 21.2
+        },
+        "stfedu": {
+          "mean": 4.93,
+          "n_valid": 2731,
+          "n_missing": 134,
+          "pct_high": 24.1
+        },
+        "stfhlth": {
+          "mean": 4.92,
+          "n_valid": 2822,
+          "n_missing": 43,
+          "pct_high": 24.3
+        }
+      },
+      "hincfel_shares": {
+        "1": 29.6,
+        "2": 49.1,
+        "3": 18.0,
+        "4": 3.3,
+        "n_valid": 2758,
+        "n_missing": 107
+      }
+    },
+    {
+      "code": "LT",
+      "n_total": 1365,
+      "fieldwork": [
+        "2023-09-08",
+        "2023-12-29"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.79,
+          "n_valid": 1354,
+          "n_missing": 11,
+          "pct_high": 16.1
+        },
+        "trstlgl": {
+          "mean": 5.35,
+          "n_valid": 1337,
+          "n_missing": 28,
+          "pct_high": 36.0
+        },
+        "trstplc": {
+          "mean": 6.84,
+          "n_valid": 1355,
+          "n_missing": 10,
+          "pct_high": 65.6
+        },
+        "trstplt": {
+          "mean": 3.51,
+          "n_valid": 1345,
+          "n_missing": 20,
+          "pct_high": 11.4
+        },
+        "trstprt": {
+          "mean": 3.4,
+          "n_valid": 1320,
+          "n_missing": 45,
+          "pct_high": 11.1
+        },
+        "trstep": {
+          "mean": 5.09,
+          "n_valid": 1271,
+          "n_missing": 94,
+          "pct_high": 34.0
+        },
+        "stfeco": {
+          "mean": 4.64,
+          "n_valid": 1342,
+          "n_missing": 23,
+          "pct_high": 23.6
+        },
+        "stfgov": {
+          "mean": 4.09,
+          "n_valid": 1321,
+          "n_missing": 44,
+          "pct_high": 19.5
+        },
+        "stfdem": {
+          "mean": 4.69,
+          "n_valid": 1295,
+          "n_missing": 70,
+          "pct_high": 25.0
+        },
+        "stflife": {
+          "mean": 7.11,
+          "n_valid": 1341,
+          "n_missing": 24,
+          "pct_high": 69.7
+        },
+        "happy": {
+          "mean": 7.5,
+          "n_valid": 1361,
+          "n_missing": 4,
+          "pct_high": 75.7
+        },
+        "ppltrst": {
+          "mean": 5.1,
+          "n_valid": 1360,
+          "n_missing": 5,
+          "pct_high": 33.0
+        },
+        "stfedu": {
+          "mean": 4.7,
+          "n_valid": 1294,
+          "n_missing": 71,
+          "pct_high": 23.8
+        },
+        "stfhlth": {
+          "mean": 4.55,
+          "n_valid": 1356,
+          "n_missing": 9,
+          "pct_high": 23.8
+        }
+      },
+      "hincfel_shares": {
+        "1": 24.4,
+        "2": 58.8,
+        "3": 14.0,
+        "4": 2.8,
+        "n_valid": 1344,
+        "n_missing": 21
+      }
+    },
+    {
+      "code": "LV",
+      "n_total": 1252,
+      "fieldwork": [
+        "2023-10-05",
+        "2024-04-28"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.15,
+          "n_valid": 1222,
+          "n_missing": 30,
+          "pct_high": 10.3
+        },
+        "trstlgl": {
+          "mean": 4.25,
+          "n_valid": 1140,
+          "n_missing": 112,
+          "pct_high": 22.4
+        },
+        "trstplc": {
+          "mean": 5.36,
+          "n_valid": 1207,
+          "n_missing": 45,
+          "pct_high": 39.4
+        },
+        "trstplt": {
+          "mean": 2.72,
+          "n_valid": 1216,
+          "n_missing": 36,
+          "pct_high": 6.1
+        },
+        "trstprt": {
+          "mean": 2.58,
+          "n_valid": 1201,
+          "n_missing": 51,
+          "pct_high": 6.1
+        },
+        "trstep": {
+          "mean": 4.32,
+          "n_valid": 1136,
+          "n_missing": 116,
+          "pct_high": 23.0
+        },
+        "stfeco": {
+          "mean": 3.64,
+          "n_valid": 1224,
+          "n_missing": 28,
+          "pct_high": 10.2
+        },
+        "stfgov": {
+          "mean": 3.25,
+          "n_valid": 1201,
+          "n_missing": 51,
+          "pct_high": 8.6
+        },
+        "stfdem": {
+          "mean": 4.39,
+          "n_valid": 1155,
+          "n_missing": 97,
+          "pct_high": 22.5
+        },
+        "stflife": {
+          "mean": 6.52,
+          "n_valid": 1246,
+          "n_missing": 6,
+          "pct_high": 56.6
+        },
+        "happy": {
+          "mean": 6.95,
+          "n_valid": 1246,
+          "n_missing": 6,
+          "pct_high": 66.4
+        },
+        "ppltrst": {
+          "mean": 3.92,
+          "n_valid": 1248,
+          "n_missing": 4,
+          "pct_high": 18.2
+        },
+        "stfedu": {
+          "mean": 4.18,
+          "n_valid": 1153,
+          "n_missing": 99,
+          "pct_high": 15.6
+        },
+        "stfhlth": {
+          "mean": 4.35,
+          "n_valid": 1240,
+          "n_missing": 12,
+          "pct_high": 21.5
+        }
+      },
+      "hincfel_shares": {
+        "1": 7.7,
+        "2": 54.0,
+        "3": 27.3,
+        "4": 11.0,
+        "n_valid": 1230,
+        "n_missing": 22
+      }
+    },
+    {
+      "code": "ME",
+      "n_total": 1609,
+      "fieldwork": [
+        "2024-02-27",
+        "2024-05-10"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.95,
+          "n_valid": 1555,
+          "n_missing": 54,
+          "pct_high": 14.0
+        },
+        "trstlgl": {
+          "mean": 4.12,
+          "n_valid": 1565,
+          "n_missing": 44,
+          "pct_high": 14.2
+        },
+        "trstplc": {
+          "mean": 5.22,
+          "n_valid": 1587,
+          "n_missing": 22,
+          "pct_high": 27.4
+        },
+        "trstplt": {
+          "mean": 3.42,
+          "n_valid": 1589,
+          "n_missing": 20,
+          "pct_high": 7.5
+        },
+        "trstprt": {
+          "mean": 3.54,
+          "n_valid": 1597,
+          "n_missing": 12,
+          "pct_high": 9.4
+        },
+        "trstep": {
+          "mean": 5.43,
+          "n_valid": 1499,
+          "n_missing": 110,
+          "pct_high": 35.4
+        },
+        "stfeco": {
+          "mean": 4.23,
+          "n_valid": 1594,
+          "n_missing": 15,
+          "pct_high": 19.4
+        },
+        "stfgov": {
+          "mean": 4.47,
+          "n_valid": 1565,
+          "n_missing": 44,
+          "pct_high": 22.2
+        },
+        "stfdem": {
+          "mean": 4.19,
+          "n_valid": 1571,
+          "n_missing": 38,
+          "pct_high": 16.3
+        },
+        "stflife": {
+          "mean": 6.13,
+          "n_valid": 1599,
+          "n_missing": 10,
+          "pct_high": 49.8
+        },
+        "happy": {
+          "mean": 6.58,
+          "n_valid": 1594,
+          "n_missing": 15,
+          "pct_high": 47.4
+        },
+        "ppltrst": {
+          "mean": 4.24,
+          "n_valid": 1597,
+          "n_missing": 12,
+          "pct_high": 14.6
+        },
+        "stfedu": {
+          "mean": 4.26,
+          "n_valid": 1576,
+          "n_missing": 33,
+          "pct_high": 14.2
+        },
+        "stfhlth": {
+          "mean": 4.76,
+          "n_valid": 1584,
+          "n_missing": 25,
+          "pct_high": 23.5
+        }
+      },
+      "hincfel_shares": {
+        "1": 21.0,
+        "2": 29.1,
+        "3": 29.1,
+        "4": 20.9,
+        "n_valid": 1506,
+        "n_missing": 103
+      }
+    },
+    {
+      "code": "NL",
+      "n_total": 1695,
+      "fieldwork": [
+        "2023-04-02",
+        "2023-11-07"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 5.31,
+          "n_valid": 1675,
+          "n_missing": 20,
+          "pct_high": 34.4
+        },
+        "trstlgl": {
+          "mean": 6.5,
+          "n_valid": 1669,
+          "n_missing": 26,
+          "pct_high": 58.3
+        },
+        "trstplc": {
+          "mean": 7.1,
+          "n_valid": 1676,
+          "n_missing": 19,
+          "pct_high": 74.5
+        },
+        "trstplt": {
+          "mean": 4.91,
+          "n_valid": 1670,
+          "n_missing": 25,
+          "pct_high": 22.5
+        },
+        "trstprt": {
+          "mean": 5.04,
+          "n_valid": 1672,
+          "n_missing": 23,
+          "pct_high": 22.1
+        },
+        "trstep": {
+          "mean": 5.2,
+          "n_valid": 1591,
+          "n_missing": 104,
+          "pct_high": 32.6
+        },
+        "stfeco": {
+          "mean": 5.68,
+          "n_valid": 1683,
+          "n_missing": 12,
+          "pct_high": 36.8
+        },
+        "stfgov": {
+          "mean": 4.59,
+          "n_valid": 1665,
+          "n_missing": 30,
+          "pct_high": 17.9
+        },
+        "stfdem": {
+          "mean": 5.98,
+          "n_valid": 1652,
+          "n_missing": 43,
+          "pct_high": 46.7
+        },
+        "stflife": {
+          "mean": 7.87,
+          "n_valid": 1675,
+          "n_missing": 20,
+          "pct_high": 88.7
+        },
+        "happy": {
+          "mean": 7.9,
+          "n_valid": 1694,
+          "n_missing": 1,
+          "pct_high": 90.1
+        },
+        "ppltrst": {
+          "mean": 6.19,
+          "n_valid": 1689,
+          "n_missing": 6,
+          "pct_high": 54.9
+        },
+        "stfedu": {
+          "mean": 6.12,
+          "n_valid": 1616,
+          "n_missing": 79,
+          "pct_high": 47.0
+        },
+        "stfhlth": {
+          "mean": 6.62,
+          "n_valid": 1676,
+          "n_missing": 19,
+          "pct_high": 60.9
+        }
+      },
+      "hincfel_shares": {
+        "1": 64.4,
+        "2": 28.7,
+        "3": 5.3,
+        "4": 1.6,
+        "n_valid": 1678,
+        "n_missing": 17
+      }
+    },
+    {
+      "code": "NO",
+      "n_total": 1337,
+      "fieldwork": [
+        "2023-04-20",
+        "2023-11-30"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 6.47,
+          "n_valid": 1331,
+          "n_missing": 6,
+          "pct_high": 57.9
+        },
+        "trstlgl": {
+          "mean": 7.41,
+          "n_valid": 1326,
+          "n_missing": 11,
+          "pct_high": 76.1
+        },
+        "trstplc": {
+          "mean": 7.57,
+          "n_valid": 1331,
+          "n_missing": 6,
+          "pct_high": 78.8
+        },
+        "trstplt": {
+          "mean": 5.27,
+          "n_valid": 1330,
+          "n_missing": 7,
+          "pct_high": 32.2
+        },
+        "trstprt": {
+          "mean": 5.39,
+          "n_valid": 1329,
+          "n_missing": 8,
+          "pct_high": 33.2
+        },
+        "trstep": {
+          "mean": 5.62,
+          "n_valid": 1178,
+          "n_missing": 159,
+          "pct_high": 38.9
+        },
+        "stfeco": {
+          "mean": 5.58,
+          "n_valid": 1329,
+          "n_missing": 8,
+          "pct_high": 38.5
+        },
+        "stfgov": {
+          "mean": 4.82,
+          "n_valid": 1326,
+          "n_missing": 11,
+          "pct_high": 25.1
+        },
+        "stfdem": {
+          "mean": 7.15,
+          "n_valid": 1331,
+          "n_missing": 6,
+          "pct_high": 69.8
+        },
+        "stflife": {
+          "mean": 7.74,
+          "n_valid": 1333,
+          "n_missing": 4,
+          "pct_high": 81.5
+        },
+        "happy": {
+          "mean": 7.9,
+          "n_valid": 1335,
+          "n_missing": 2,
+          "pct_high": 85.3
+        },
+        "ppltrst": {
+          "mean": 6.54,
+          "n_valid": 1336,
+          "n_missing": 1,
+          "pct_high": 58.6
+        },
+        "stfedu": {
+          "mean": 7.27,
+          "n_valid": 1322,
+          "n_missing": 15,
+          "pct_high": 74.6
+        },
+        "stfhlth": {
+          "mean": 7.03,
+          "n_valid": 1335,
+          "n_missing": 2,
+          "pct_high": 67.5
+        }
+      },
+      "hincfel_shares": {
+        "1": 56.5,
+        "2": 35.4,
+        "3": 6.8,
+        "4": 1.3,
+        "n_valid": 1335,
+        "n_missing": 2
+      }
+    },
+    {
+      "code": "PL",
+      "n_total": 1442,
+      "fieldwork": [
+        "2023-10-24",
+        "2024-02-29"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 3.91,
+          "n_valid": 1403,
+          "n_missing": 39,
+          "pct_high": 18.4
+        },
+        "trstlgl": {
+          "mean": 4.01,
+          "n_valid": 1390,
+          "n_missing": 52,
+          "pct_high": 16.7
+        },
+        "trstplc": {
+          "mean": 5.27,
+          "n_valid": 1421,
+          "n_missing": 21,
+          "pct_high": 35.0
+        },
+        "trstplt": {
+          "mean": 2.89,
+          "n_valid": 1413,
+          "n_missing": 29,
+          "pct_high": 7.9
+        },
+        "trstprt": {
+          "mean": 2.98,
+          "n_valid": 1405,
+          "n_missing": 37,
+          "pct_high": 7.5
+        },
+        "trstep": {
+          "mean": 3.85,
+          "n_valid": 1377,
+          "n_missing": 65,
+          "pct_high": 18.9
+        },
+        "stfeco": {
+          "mean": 5.3,
+          "n_valid": 1372,
+          "n_missing": 70,
+          "pct_high": 30.2
+        },
+        "stfgov": {
+          "mean": 4.56,
+          "n_valid": 1304,
+          "n_missing": 138,
+          "pct_high": 27.5
+        },
+        "stfdem": {
+          "mean": 5.16,
+          "n_valid": 1369,
+          "n_missing": 73,
+          "pct_high": 31.7
+        },
+        "stflife": {
+          "mean": 7.44,
+          "n_valid": 1429,
+          "n_missing": 13,
+          "pct_high": 73.6
+        },
+        "happy": {
+          "mean": 7.61,
+          "n_valid": 1431,
+          "n_missing": 11,
+          "pct_high": 77.1
+        },
+        "ppltrst": {
+          "mean": 4.56,
+          "n_valid": 1439,
+          "n_missing": 3,
+          "pct_high": 22.0
+        },
+        "stfedu": {
+          "mean": 5.09,
+          "n_valid": 1354,
+          "n_missing": 88,
+          "pct_high": 30.0
+        },
+        "stfhlth": {
+          "mean": 4.17,
+          "n_valid": 1427,
+          "n_missing": 15,
+          "pct_high": 17.9
+        }
+      },
+      "hincfel_shares": {
+        "1": 17.4,
+        "2": 70.4,
+        "3": 11.2,
+        "4": 1.0,
+        "n_valid": 1430,
+        "n_missing": 12
+      }
+    },
+    {
+      "code": "PT",
+      "n_total": 1373,
+      "fieldwork": [
+        "2023-09-25",
+        "2024-02-28"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.31,
+          "n_valid": 1337,
+          "n_missing": 36,
+          "pct_high": 20.8
+        },
+        "trstlgl": {
+          "mean": 4.31,
+          "n_valid": 1321,
+          "n_missing": 52,
+          "pct_high": 20.6
+        },
+        "trstplc": {
+          "mean": 6.33,
+          "n_valid": 1360,
+          "n_missing": 13,
+          "pct_high": 52.9
+        },
+        "trstplt": {
+          "mean": 2.87,
+          "n_valid": 1360,
+          "n_missing": 13,
+          "pct_high": 7.0
+        },
+        "trstprt": {
+          "mean": 2.86,
+          "n_valid": 1356,
+          "n_missing": 17,
+          "pct_high": 6.7
+        },
+        "trstep": {
+          "mean": 4.85,
+          "n_valid": 1277,
+          "n_missing": 96,
+          "pct_high": 27.4
+        },
+        "stfeco": {
+          "mean": 3.74,
+          "n_valid": 1350,
+          "n_missing": 23,
+          "pct_high": 11.5
+        },
+        "stfgov": {
+          "mean": 3.48,
+          "n_valid": 1337,
+          "n_missing": 36,
+          "pct_high": 9.4
+        },
+        "stfdem": {
+          "mean": 4.67,
+          "n_valid": 1313,
+          "n_missing": 60,
+          "pct_high": 24.7
+        },
+        "stflife": {
+          "mean": 6.53,
+          "n_valid": 1372,
+          "n_missing": 1,
+          "pct_high": 56.7
+        },
+        "happy": {
+          "mean": 7.23,
+          "n_valid": 1369,
+          "n_missing": 4,
+          "pct_high": 70.8
+        },
+        "ppltrst": {
+          "mean": 4.26,
+          "n_valid": 1370,
+          "n_missing": 3,
+          "pct_high": 19.1
+        },
+        "stfedu": {
+          "mean": 4.5,
+          "n_valid": 1289,
+          "n_missing": 84,
+          "pct_high": 21.0
+        },
+        "stfhlth": {
+          "mean": 3.89,
+          "n_valid": 1366,
+          "n_missing": 7,
+          "pct_high": 16.3
+        }
+      },
+      "hincfel_shares": {
+        "1": 16.3,
+        "2": 50.4,
+        "3": 24.5,
+        "4": 8.8,
+        "n_valid": 1363,
+        "n_missing": 10
+      }
+    },
+    {
+      "code": "RS",
+      "n_total": 1563,
+      "fieldwork": [
+        "2023-12-11",
+        "2024-04-29"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.11,
+          "n_valid": 1456,
+          "n_missing": 107,
+          "pct_high": 25.3
+        },
+        "trstlgl": {
+          "mean": 4.21,
+          "n_valid": 1458,
+          "n_missing": 105,
+          "pct_high": 25.1
+        },
+        "trstplc": {
+          "mean": 5.31,
+          "n_valid": 1496,
+          "n_missing": 67,
+          "pct_high": 38.8
+        },
+        "trstplt": {
+          "mean": 2.79,
+          "n_valid": 1485,
+          "n_missing": 78,
+          "pct_high": 11.9
+        },
+        "trstprt": {
+          "mean": 2.74,
+          "n_valid": 1476,
+          "n_missing": 87,
+          "pct_high": 10.6
+        },
+        "trstep": {
+          "mean": 2.8,
+          "n_valid": 1359,
+          "n_missing": 204,
+          "pct_high": 11.1
+        },
+        "stfeco": {
+          "mean": 4.13,
+          "n_valid": 1506,
+          "n_missing": 57,
+          "pct_high": 19.9
+        },
+        "stfgov": {
+          "mean": 4.24,
+          "n_valid": 1445,
+          "n_missing": 118,
+          "pct_high": 27.4
+        },
+        "stfdem": {
+          "mean": 3.88,
+          "n_valid": 1385,
+          "n_missing": 178,
+          "pct_high": 22.0
+        },
+        "stflife": {
+          "mean": 6.92,
+          "n_valid": 1544,
+          "n_missing": 19,
+          "pct_high": 63.3
+        },
+        "happy": {
+          "mean": 7.39,
+          "n_valid": 1559,
+          "n_missing": 4,
+          "pct_high": 73.4
+        },
+        "ppltrst": {
+          "mean": 4.43,
+          "n_valid": 1555,
+          "n_missing": 8,
+          "pct_high": 22.6
+        },
+        "stfedu": {
+          "mean": 4.95,
+          "n_valid": 1509,
+          "n_missing": 54,
+          "pct_high": 31.6
+        },
+        "stfhlth": {
+          "mean": 4.21,
+          "n_valid": 1529,
+          "n_missing": 34,
+          "pct_high": 23.6
+        }
+      },
+      "hincfel_shares": {
+        "1": 28.9,
+        "2": 55.9,
+        "3": 11.7,
+        "4": 3.5,
+        "n_valid": 1548,
+        "n_missing": 15
+      }
+    },
+    {
+      "code": "SE",
+      "n_total": 1230,
+      "fieldwork": [
+        "2023-03-13",
+        "2023-12-08"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 6.28,
+          "n_valid": 1223,
+          "n_missing": 7,
+          "pct_high": 52.2
+        },
+        "trstlgl": {
+          "mean": 6.52,
+          "n_valid": 1209,
+          "n_missing": 21,
+          "pct_high": 56.7
+        },
+        "trstplc": {
+          "mean": 7.09,
+          "n_valid": 1223,
+          "n_missing": 7,
+          "pct_high": 70.2
+        },
+        "trstplt": {
+          "mean": 4.85,
+          "n_valid": 1219,
+          "n_missing": 11,
+          "pct_high": 24.2
+        },
+        "trstprt": {
+          "mean": 5.05,
+          "n_valid": 1219,
+          "n_missing": 11,
+          "pct_high": 25.6
+        },
+        "trstep": {
+          "mean": 5.38,
+          "n_valid": 1148,
+          "n_missing": 82,
+          "pct_high": 33.2
+        },
+        "stfeco": {
+          "mean": 4.74,
+          "n_valid": 1217,
+          "n_missing": 13,
+          "pct_high": 20.1
+        },
+        "stfgov": {
+          "mean": 4.31,
+          "n_valid": 1199,
+          "n_missing": 31,
+          "pct_high": 16.3
+        },
+        "stfdem": {
+          "mean": 6.55,
+          "n_valid": 1208,
+          "n_missing": 22,
+          "pct_high": 59.1
+        },
+        "stflife": {
+          "mean": 7.81,
+          "n_valid": 1226,
+          "n_missing": 4,
+          "pct_high": 85.3
+        },
+        "happy": {
+          "mean": 7.68,
+          "n_valid": 1226,
+          "n_missing": 4,
+          "pct_high": 82.5
+        },
+        "ppltrst": {
+          "mean": 6.14,
+          "n_valid": 1229,
+          "n_missing": 1,
+          "pct_high": 51.2
+        },
+        "stfedu": {
+          "mean": 5.37,
+          "n_valid": 1193,
+          "n_missing": 37,
+          "pct_high": 32.5
+        },
+        "stfhlth": {
+          "mean": 5.74,
+          "n_valid": 1218,
+          "n_missing": 12,
+          "pct_high": 41.7
+        }
+      },
+      "hincfel_shares": {
+        "1": 67.9,
+        "2": 26.6,
+        "3": 4.2,
+        "4": 1.3,
+        "n_valid": 1222,
+        "n_missing": 8
+      }
+    },
+    {
+      "code": "SI",
+      "n_total": 1248,
+      "fieldwork": [
+        "2023-03-21",
+        "2023-08-14"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.16,
+          "n_valid": 1225,
+          "n_missing": 23,
+          "pct_high": 17.8
+        },
+        "trstlgl": {
+          "mean": 4.82,
+          "n_valid": 1219,
+          "n_missing": 29,
+          "pct_high": 29.0
+        },
+        "trstplc": {
+          "mean": 6.38,
+          "n_valid": 1237,
+          "n_missing": 11,
+          "pct_high": 54.2
+        },
+        "trstplt": {
+          "mean": 3.17,
+          "n_valid": 1223,
+          "n_missing": 25,
+          "pct_high": 7.6
+        },
+        "trstprt": {
+          "mean": 3.16,
+          "n_valid": 1221,
+          "n_missing": 27,
+          "pct_high": 7.2
+        },
+        "trstep": {
+          "mean": 4.5,
+          "n_valid": 1195,
+          "n_missing": 53,
+          "pct_high": 25.1
+        },
+        "stfeco": {
+          "mean": 5.2,
+          "n_valid": 1215,
+          "n_missing": 33,
+          "pct_high": 30.4
+        },
+        "stfgov": {
+          "mean": 4.31,
+          "n_valid": 1199,
+          "n_missing": 49,
+          "pct_high": 21.3
+        },
+        "stfdem": {
+          "mean": 4.91,
+          "n_valid": 1192,
+          "n_missing": 56,
+          "pct_high": 27.7
+        },
+        "stflife": {
+          "mean": 7.53,
+          "n_valid": 1236,
+          "n_missing": 12,
+          "pct_high": 77.1
+        },
+        "happy": {
+          "mean": 7.77,
+          "n_valid": 1238,
+          "n_missing": 10,
+          "pct_high": 82.7
+        },
+        "ppltrst": {
+          "mean": 4.68,
+          "n_valid": 1239,
+          "n_missing": 9,
+          "pct_high": 24.6
+        },
+        "stfedu": {
+          "mean": 5.39,
+          "n_valid": 1199,
+          "n_missing": 49,
+          "pct_high": 38.2
+        },
+        "stfhlth": {
+          "mean": 4.57,
+          "n_valid": 1232,
+          "n_missing": 16,
+          "pct_high": 24.9
+        }
+      },
+      "hincfel_shares": {
+        "1": 58.3,
+        "2": 32.2,
+        "3": 7.7,
+        "4": 1.8,
+        "n_valid": 1238,
+        "n_missing": 10
+      }
+    },
+    {
+      "code": "SK",
+      "n_total": 1442,
+      "fieldwork": [
+        "2023-09-10",
+        "2023-12-11"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 4.07,
+          "n_valid": 1432,
+          "n_missing": 10,
+          "pct_high": 21.0
+        },
+        "trstlgl": {
+          "mean": 5.03,
+          "n_valid": 1429,
+          "n_missing": 13,
+          "pct_high": 32.7
+        },
+        "trstplc": {
+          "mean": 5.56,
+          "n_valid": 1429,
+          "n_missing": 13,
+          "pct_high": 39.7
+        },
+        "trstplt": {
+          "mean": 3.78,
+          "n_valid": 1433,
+          "n_missing": 9,
+          "pct_high": 16.1
+        },
+        "trstprt": {
+          "mean": 3.81,
+          "n_valid": 1423,
+          "n_missing": 19,
+          "pct_high": 16.3
+        },
+        "trstep": {
+          "mean": 4.54,
+          "n_valid": 1391,
+          "n_missing": 51,
+          "pct_high": 30.7
+        },
+        "stfeco": {
+          "mean": 3.91,
+          "n_valid": 1407,
+          "n_missing": 35,
+          "pct_high": 17.6
+        },
+        "stfgov": {
+          "mean": 4.22,
+          "n_valid": 1403,
+          "n_missing": 39,
+          "pct_high": 22.6
+        },
+        "stfdem": {
+          "mean": 4.81,
+          "n_valid": 1413,
+          "n_missing": 29,
+          "pct_high": 30.3
+        },
+        "stflife": {
+          "mean": 6.51,
+          "n_valid": 1419,
+          "n_missing": 23,
+          "pct_high": 55.0
+        },
+        "happy": {
+          "mean": 6.79,
+          "n_valid": 1429,
+          "n_missing": 13,
+          "pct_high": 61.1
+        },
+        "ppltrst": {
+          "mean": 4.08,
+          "n_valid": 1439,
+          "n_missing": 3,
+          "pct_high": 23.5
+        },
+        "stfedu": {
+          "mean": 5.34,
+          "n_valid": 1335,
+          "n_missing": 107,
+          "pct_high": 37.0
+        },
+        "stfhlth": {
+          "mean": 4.06,
+          "n_valid": 1428,
+          "n_missing": 14,
+          "pct_high": 18.6
+        }
+      },
+      "hincfel_shares": {
+        "1": 18.7,
+        "2": 52.9,
+        "3": 22.6,
+        "4": 5.8,
+        "n_valid": 1424,
+        "n_missing": 18
+      }
+    },
+    {
+      "code": "UA",
+      "n_total": 2661,
+      "fieldwork": [
+        "2024-04-30",
+        "2024-07-03"
+      ],
+      "means": {
+        "trstprl": {
+          "mean": 2.14,
+          "n_valid": 2601,
+          "n_missing": 60,
+          "pct_high": 6.7
+        },
+        "trstlgl": {
+          "mean": 2.59,
+          "n_valid": 2514,
+          "n_missing": 147,
+          "pct_high": 8.0
+        },
+        "trstplc": {
+          "mean": 3.46,
+          "n_valid": 2549,
+          "n_missing": 112,
+          "pct_high": 14.4
+        },
+        "trstplt": {
+          "mean": 1.93,
+          "n_valid": 2596,
+          "n_missing": 65,
+          "pct_high": 4.1
+        },
+        "trstprt": {
+          "mean": 1.83,
+          "n_valid": 2580,
+          "n_missing": 81,
+          "pct_high": 3.3
+        },
+        "trstep": {
+          "mean": 4.17,
+          "n_valid": 2355,
+          "n_missing": 306,
+          "pct_high": 23.6
+        },
+        "stfeco": {
+          "mean": 2.8,
+          "n_valid": 2559,
+          "n_missing": 102,
+          "pct_high": 8.4
+        },
+        "stfgov": {
+          "mean": 2.52,
+          "n_valid": 2581,
+          "n_missing": 80,
+          "pct_high": 7.6
+        },
+        "stfdem": {
+          "mean": 2.97,
+          "n_valid": 2469,
+          "n_missing": 192,
+          "pct_high": 10.0
+        },
+        "stflife": {
+          "mean": 5.13,
+          "n_valid": 2630,
+          "n_missing": 31,
+          "pct_high": 32.8
+        },
+        "happy": {
+          "mean": 6.33,
+          "n_valid": 2606,
+          "n_missing": 55,
+          "pct_high": 49.8
+        },
+        "ppltrst": {
+          "mean": 3.7,
+          "n_valid": 2643,
+          "n_missing": 18,
+          "pct_high": 15.9
+        },
+        "stfedu": {
+          "mean": 4.51,
+          "n_valid": 2333,
+          "n_missing": 328,
+          "pct_high": 23.5
+        },
+        "stfhlth": {
+          "mean": 4.44,
+          "n_valid": 2589,
+          "n_missing": 72,
+          "pct_high": 23.1
+        }
+      },
+      "hincfel_shares": {
+        "1": 6.6,
+        "2": 27.6,
+        "3": 36.6,
+        "4": 29.3,
+        "n_valid": 2598,
+        "n_missing": 63
+      }
+    }
+  ]
+}

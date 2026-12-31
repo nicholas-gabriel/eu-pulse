@@ -1,0 +1,6 @@
+data/raw/
+node_modules/
+.venv/
+__pycache__/
+
+plan_eu_pulse.md
