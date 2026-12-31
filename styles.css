@@ -561,8 +561,80 @@ body {
 }
 
 .chart-card,
-.table-card {
+.table-card,
+.snapshot-card {
   padding: 1.25rem 1.35rem;
+}
+
+.snapshot-card {
+  padding-block: 1.1rem;
+}
+
+.snapshot-header {
+  margin-bottom: 0.75rem;
+}
+
+.snapshot-table thead th {
+  padding: 0.5rem 0.72rem;
+}
+
+.snapshot-table tbody td {
+  padding: 0.44rem 0.72rem;
+  vertical-align: middle;
+}
+
+.snapshot-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.snapshot-row:hover {
+  background: #f5f7fa;
+}
+
+.snapshot-row:focus-visible {
+  outline: 2px solid var(--accent-navy);
+  outline-offset: -2px;
+}
+
+.snapshot-row.is-active-row {
+  background: var(--accent-navy-soft);
+  box-shadow: inset 3px 0 0 var(--accent-navy);
+}
+
+.snapshot-row.is-active-row td:first-child {
+  font-weight: 600;
+}
+
+.snap-ind-name {
+  display: block;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.snap-scope {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+  margin-top: 0.08rem;
+}
+
+.snap-gap-pill {
+  display: inline-block;
+  padding: 0.1rem 0.42rem;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  color: var(--ink-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.snapshot-row.is-active-row .snap-gap-pill {
+  background: #ffffff;
+  border-color: #c5d3e3;
+  color: var(--accent-navy);
 }
 
 .card-header {
@@ -997,7 +1069,8 @@ details[open] > .details-summary {
   }
 
   .chart-card,
-  .table-card {
+  .table-card,
+  .snapshot-card {
     padding: 1rem;
   }
 
@@ -1085,6 +1158,7 @@ body.is-capturing .table-scroll {
   .kpi-card,
   .controls-card,
   .chart-card,
+  .snapshot-card,
   .eco-callout,
   .card-footnote,
   .table-details,

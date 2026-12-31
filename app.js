@@ -188,6 +188,18 @@
       colGapPps: "Gap (PPS)",
       colNotes: "Quality notes (Native / Foreign)",
       noteClean: "None",
+      snapTitle: (geo) => `Origin Snapshot — ${geo}`,
+      snapSubtitle:
+        "Latest available year across all 5 origin-split indicators. Click any row to focus the chart above.",
+      snapColIndicator: "Indicator",
+      snapColYear: "Latest Year",
+      snapColNat: "Native-born",
+      snapColFor: "Foreign-born",
+      snapColGap: "Gap (Native − Foreign)",
+      snapColNotes: "Quality Notes",
+      snapScopeSilc: "18+ · Total",
+      snapFootnote:
+        "EU-LFS (employment) and EU-SILC (poverty and income) are separate surveys with distinct age scopes and reference years, forming a cross-indicator country profile rather than linked individual records.",
       seriesShort: {
         NAT: "Native-born",
         FOR: "Foreign-born",
@@ -542,6 +554,18 @@
       colGapPps: "Écart (SPA)",
       colNotes: "Notes qualité (Natifs / Étr.)",
       noteClean: "Aucune",
+      snapTitle: (geo) => `Aperçu selon l'origine — ${geo}`,
+      snapSubtitle:
+        "Dernière année disponible pour les 5 indicateurs selon l'origine. Cliquez sur une ligne pour afficher le graphique correspondant.",
+      snapColIndicator: "Indicateur",
+      snapColYear: "Dernière année",
+      snapColNat: "Nés dans le pays",
+      snapColFor: "Nés à l'étranger",
+      snapColGap: "Écart (Natifs − Étrangers)",
+      snapColNotes: "Notes qualité",
+      snapScopeSilc: "18 ans+ · Total",
+      snapFootnote:
+        "L'EU-LFS (emploi) et l'EU-SILC (pauvreté et revenus) sont des enquêtes distinctes avec des tranches d'âge et années de référence propres ; elles forment un profil comparatif par pays sans appariement individuel.",
       seriesShort: {
         NAT: "Nés dans le pays",
         FOR: "Nés à l'étranger",
@@ -855,6 +879,11 @@
       "txt-key-hollow",
       "lfs-chart",
       "lfs-chart-footnote",
+      "lfs-snapshot-title",
+      "lfs-snapshot-subtitle",
+      "lfs-snapshot-head",
+      "lfs-snapshot-body",
+      "lfs-snapshot-footnote",
       "lfs-table-summary",
       "lfs-table-subtitle",
       "lfs-table-head",
@@ -1428,6 +1457,7 @@
     els["txt-key-solid"].textContent = tr.keySolid;
     els["txt-key-hollow"].textContent = tr.keyHollow;
     els["lfs-chart-footnote"].textContent = tr.originFootnote;
+    els["lfs-snapshot-footnote"].textContent = tr.snapFootnote;
     els["lfs-table-summary"].textContent = tr.originTableSummary;
 
     // Tab 3
@@ -2251,6 +2281,135 @@
       </tr>`);
     }
     els["lfs-table-body"].innerHTML = bodyRows.join("");
+    renderOriginSnapshot();
+  }
+
+  function renderOriginSnapshot() {
+    const tr = t();
+    const geo = state.lfsGeo;
+    const geoName = countryName(geo);
+    const dims = state.data.meta.sources.lfs.dimensions;
+    const lfsScope = `${dims.ages[state.lfsAge][state.lang]} · ${dims.sexes[state.lfsSex][state.lang]}`;
+
+    els["lfs-snapshot-title"].textContent = tr.snapTitle(geoName);
+    els["lfs-snapshot-subtitle"].textContent = tr.snapSubtitle;
+    els["lfs-snapshot-head"].innerHTML = `<tr>
+      <th>${escapeHtml(tr.snapColIndicator)}</th>
+      <th class="num">${escapeHtml(tr.snapColYear)}</th>
+      <th class="num">${escapeHtml(tr.snapColNat)}</th>
+      <th class="num">${escapeHtml(tr.snapColFor)}</th>
+      <th class="num">${escapeHtml(tr.snapColGap)}</th>
+      <th>${escapeHtml(tr.snapColNotes)}</th>
+    </tr>`;
+
+    const order = ["lfsa_ergacob", "ilc_peps06n", "ilc_li32", "ilc_di16", "ilc_iw16"];
+    const rowsHtml = order
+      .map((indKey) => {
+        const indDef = tr.originIndicators[indKey];
+        const isLabor = indKey === "lfsa_ergacob";
+        const isPps = indDef.unitType === "pps";
+        const isActive = indKey === state.originIndicator;
+        const scopeText = isLabor ? lfsScope : tr.snapScopeSilc;
+
+        const years = isLabor ? state.data.lfs.years : state.data.silc.years;
+        const group = isLabor
+          ? state.data.lfs.series[geo]?.[state.lfsAge]?.[state.lfsSex]
+          : state.data.silc.series[geo]?.[indKey];
+
+        let latestYear = null;
+        let natVal = null;
+        let forVal = null;
+        let natFlag = "";
+        let forFlag = "";
+
+        if (group && group.NAT && group.FOR) {
+          for (let i = years.length - 1; i >= 0; i--) {
+            const nv = group.NAT.v[i];
+            const fv = group.FOR.v[i];
+            if (nv !== null && nv !== undefined && fv !== null && fv !== undefined) {
+              latestYear = years[i];
+              natVal = nv;
+              forVal = fv;
+              natFlag = group.NAT.f[i] || "";
+              forFlag = group.FOR.f[i] || "";
+              break;
+            }
+          }
+          // Fallback if only one of NAT/FOR exists
+          if (latestYear === null) {
+            const natPt = latestPoint(group.NAT, years);
+            const forPt = latestPoint(group.FOR, years);
+            if (natPt || forPt) {
+              latestYear = Math.max(natPt ? natPt.year : 0, forPt ? forPt.year : 0);
+              if (natPt && natPt.year === latestYear) {
+                natVal = natPt.value;
+                natFlag = natPt.flag;
+              }
+              if (forPt && forPt.year === latestYear) {
+                forVal = forPt.value;
+                forFlag = forPt.flag;
+              }
+            }
+          }
+        }
+
+        const gap =
+          natVal !== null && forVal !== null
+            ? isPps
+              ? Math.round(natVal - forVal)
+              : +(natVal - forVal).toFixed(1)
+            : null;
+        const combinedFlags = combineFlags(natFlag, forFlag);
+        const badges = renderFlagBadges(combinedFlags);
+        const notesHtml =
+          latestYear === null
+            ? "—"
+            : badges || `<span style="color:#657285;font-size:0.78rem;">${escapeHtml(tr.noteClean)}</span>`;
+
+        const gapCell =
+          gap !== null
+            ? `<span class="snap-gap-pill">${fmtUnitVal(
+                gap,
+                indDef.unitType,
+                ` ${indDef.gapUnit}`,
+                true
+              )}</span>`
+            : "—";
+
+        return `<tr class="snapshot-row ${isActive ? "is-active-row" : ""}" data-ind="${indKey}" tabindex="0" role="button" aria-pressed="${isActive}">
+          <td>
+            <span class="snap-ind-name">${escapeHtml(indDef.label)}</span>
+            <span class="snap-scope">${escapeHtml(scopeText)}</span>
+          </td>
+          <td class="num">${latestYear !== null ? latestYear : "—"}</td>
+          <td class="num">${fmtUnitVal(natVal, indDef.unitType, indDef.unitLabel)}</td>
+          <td class="num">${fmtUnitVal(forVal, indDef.unitType, indDef.unitLabel)}</td>
+          <td class="num">${gapCell}</td>
+          <td>${notesHtml}</td>
+        </tr>`;
+      })
+      .join("");
+
+    els["lfs-snapshot-body"].innerHTML = rowsHtml;
+
+    els["lfs-snapshot-body"].querySelectorAll(".snapshot-row").forEach((row) => {
+      const activate = () => {
+        const nextInd = row.getAttribute("data-ind");
+        if (!nextInd || nextInd === state.originIndicator) return;
+        state.originIndicator = nextInd;
+        state.lfsHiddenSeries.clear();
+        els["lfs-indicator"].value = nextInd;
+        populateLfsSelects();
+        renderLfsTab();
+      };
+      row.addEventListener("click", activate);
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
   }
 
   // =========================================================================
