@@ -25,6 +25,21 @@ OUT_DIR = ROOT / "data" / "processed"
 ESS_FILE = RAW_DIR / "ESS11e04_3.csv"
 LFS_FILE = RAW_DIR / "lfsa_ergacob_linear.csv"
 
+# v2 Eurostat Macro & EU-SILC origin-split inputs
+MACRO_FILES = {
+    "tec00114": RAW_DIR / "tec00114_linear.csv",
+    "tps00098": RAW_DIR / "tps00098_linear.csv",
+    "ilc_di12": RAW_DIR / "ilc_di12_linear.csv",
+    "edat_lfse_03": RAW_DIR / "edat_lfse_03_linear.csv",
+}
+SILC_FILES = {
+    "ilc_peps06n": RAW_DIR / "ilc_peps06n_linear.csv",
+    "ilc_li32": RAW_DIR / "ilc_li32_linear.csv",
+    "ilc_di16": RAW_DIR / "ilc_di16_linear.csv",
+    "ilc_iw16": RAW_DIR / "ilc_iw16_linear.csv",
+}
+V2_MIN_YEAR = 2010
+
 # ESS11 indicators on the 0-10 scale (77=Refusal, 88=Don't know, 99=No answer).
 ESS_SCALE_INDICATORS = [
     {
@@ -176,7 +191,40 @@ LFS_GEO_TO_CODE = {
     "United Kingdom": "GB",
 }
 
+# Additional sovereign countries present in v2 Eurostat macro/SILC CSVs.
+EXTENDED_GEO_TO_CODE = {
+    **LFS_GEO_TO_CODE,
+    "Albania": "AL",
+    "Georgia": "GE",
+    "Japan": "JP",
+    "Kosovo*": "XK",
+    "Moldova": "MD",
+    "Ukraine": "UA",
+    "United States": "US",
+}
+
+# Historical rolling Euro area / EU aggregate definitions skipped explicitly
+# to avoid duplicating the canonical EU27 (from 2020) and EA21 (from 2026) series.
+SKIPPED_HISTORICAL_AGGREGATES = {
+    "Euro area - 18 countries (2014)",
+    "Euro area - 19 countries  (2015-2022)",
+    "Euro area \u2013 20 countries (2023-2025)",
+    "Euro area (EA11-1999, EA12-2001, EA13-2007, EA15-2008, EA16-2009, EA17-2011, EA18-2014, EA19-2015, EA20-2023, EA21-2026)",
+    "European Union (EU6-1958, EU9-1973, EU10-1981, EU12-1986, EU15-1995, EU25-2004, EU27-2007, EU28-2013, EU27-2020)",
+    "European Union - 27 countries (2007-2013)",
+    "European Union - 28 countries (2013-2020)",
+}
+
+EUROSTAT_FLAGS = {
+    "b": {"en": "Break in time series", "fr": "Rupture de série"},
+    "d": {"en": "Definition differs", "fr": "Définition différente"},
+    "e": {"en": "Estimated", "fr": "Estimé"},
+    "p": {"en": "Provisional", "fr": "Provisoire"},
+    "u": {"en": "Low reliability", "fr": "Faible fiabilité"},
+}
+
 COUNTRY_LABELS = {
+    "AL": ("Albania", "Albanie"),
     "AT": ("Austria", "Autriche"),
     "BA": ("Bosnia and Herzegovina", "Bosnie-Herzégovine"),
     "BE": ("Belgium", "Belgique"),
@@ -193,6 +241,7 @@ COUNTRY_LABELS = {
     "FI": ("Finland", "Finlande"),
     "FR": ("France", "France"),
     "GB": ("United Kingdom", "Royaume-Uni"),
+    "GE": ("Georgia", "Géorgie"),
     "GR": ("Greece", "Grèce"),
     "HR": ("Croatia", "Croatie"),
     "HU": ("Hungary", "Hongrie"),
@@ -200,9 +249,11 @@ COUNTRY_LABELS = {
     "IL": ("Israel", "Israël"),
     "IS": ("Iceland", "Islande"),
     "IT": ("Italy", "Italie"),
+    "JP": ("Japan", "Japon"),
     "LT": ("Lithuania", "Lituanie"),
     "LU": ("Luxembourg", "Luxembourg"),
     "LV": ("Latvia", "Lettonie"),
+    "MD": ("Moldova", "Moldavie"),
     "ME": ("Montenegro", "Monténégro"),
     "MK": ("North Macedonia", "Macédoine du Nord"),
     "MT": ("Malta", "Malte"),
@@ -217,6 +268,8 @@ COUNTRY_LABELS = {
     "SK": ("Slovakia", "Slovaquie"),
     "TR": ("Türkiye", "Turquie"),
     "UA": ("Ukraine", "Ukraine"),
+    "US": ("United States", "États-Unis"),
+    "XK": ("Kosovo*", "Kosovo*"),
 }
 
 LFS_AGE_MAP = {
@@ -239,6 +292,84 @@ LFS_CBIRTH_MAP = {
     "Foreign country": "FOR",
     "EU27 countries (from 2020) except reporting country": "EU_FOR",
     "Non-EU27 countries (from 2020) nor reporting country": "NON_EU_FOR",
+}
+
+# Canonical EU27-2020 origin labels in EU-SILC origin tables (no TOTAL row exists).
+SILC_CBIRTH_MAP = {
+    "Reporting country": "NAT",
+    "Foreign country": "FOR",
+    "EU27 countries (from 2020) except reporting country": "EU_FOR",
+    "Non-EU27 countries (from 2020) nor reporting country": "NON_EU_FOR",
+}
+
+MACRO_META_DEFS = {
+    "tec00114": {
+        "en": "GDP per capita in PPS",
+        "fr": "PIB par habitant en SPA",
+        "unit": "Index (EU27 = 100)",
+        "unit_fr": "Indice (UE27 = 100)",
+        "decimals": 1,
+        "filter_desc": "indic_ppp = PPS_EU27_2020=100; ppp_cat18 = Gross domestic product",
+    },
+    "tps00098": {
+        "en": "Social protection expenditure",
+        "fr": "Dépenses de protection sociale",
+        "unit": "% of GDP",
+        "unit_fr": "% du PIB",
+        "decimals": 2,
+        "filter_desc": "unit = Percentage of GDP; spdeps = Total",
+    },
+    "ilc_di12": {
+        "en": "Gini coefficient (income inequality)",
+        "fr": "Coefficient de Gini (inégalités de revenus)",
+        "unit": "Scale 0–100",
+        "unit_fr": "Échelle 0–100",
+        "decimals": 1,
+        "filter_desc": "age = Total; statinfo = Gini coefficient (scale 0–100)",
+    },
+    "edat_lfse_03": {
+        "en": "Tertiary educational attainment (25–64)",
+        "fr": "Diplômés de l'enseignement supérieur (25–64 ans)",
+        "unit": "%",
+        "unit_fr": "%",
+        "decimals": 1,
+        "filter_desc": "isced11 = ED5-8; age = From 25 to 64 years; sex = Total; unit = Percentage",
+    },
+}
+
+SILC_META_DEFS = {
+    "ilc_peps06n": {
+        "en": "At risk of poverty or social exclusion (AROPE)",
+        "fr": "Risque de pauvreté ou d'exclusion sociale (AROPE)",
+        "unit": "%",
+        "unit_fr": "%",
+        "decimals": 1,
+        "filter_desc": "unit = Percentage; age = 18 years or over; sex = Total",
+    },
+    "ilc_li32": {
+        "en": "At-risk-of-poverty rate (AROP)",
+        "fr": "Taux de risque de pauvreté (AROP)",
+        "unit": "%",
+        "unit_fr": "%",
+        "decimals": 1,
+        "filter_desc": "unit = Percentage; rskpovth = Below 60% median; age = 18 years or over; sex = Total",
+    },
+    "ilc_di16": {
+        "en": "Median equivalised net income (PPS)",
+        "fr": "Revenu net équivalent médian (SPA)",
+        "unit": "PPS",
+        "unit_fr": "SPA",
+        "decimals": 0,
+        "filter_desc": "unit = Purchasing power standard (PPS); statinfo = Median equivalised income; age = 18 years or over; sex = Total",
+    },
+    "ilc_iw16": {
+        "en": "In-work at-risk-of-poverty rate",
+        "fr": "Taux de pauvreté des travailleurs",
+        "unit": "%",
+        "unit_fr": "%",
+        "decimals": 1,
+        "filter_desc": "unit = Percentage; age = 18 years or over; sex = Total",
+    },
 }
 
 
@@ -498,13 +629,282 @@ def process_lfs() -> tuple[dict, set[str], dict]:
     return payload, mapped_codes, meta
 
 
+def map_eurostat_geo(geo_raw: str, unmapped: set[str]) -> str | None:
+    """Map Eurostat geo name to ISO2/aggregate code; skip historical aggregates."""
+    if geo_raw in SKIPPED_HISTORICAL_AGGREGATES:
+        return None
+    code = EXTENDED_GEO_TO_CODE.get(geo_raw)
+    if code is None:
+        unmapped.add(geo_raw)
+        return None
+    return code
+
+
+def parse_obs_value(raw: str, decimals: int) -> int | float | None:
+    text = raw.strip()
+    if text == "":
+        return None
+    val = float(text)
+    if decimals == 0:
+        return int(round(val))
+    return round(val, decimals)
+
+
+def process_macro() -> tuple[dict, set[str], dict]:
+    """Stream-extract v2 Eurostat macro indicators (2010+) into compact JSON."""
+    row_filters = {
+        "tec00114": lambda r: (
+            r["indic_ppp"].strip() == "Volume indices of real expenditure per capita (in PPS_EU27_2020=100)"
+            and r["ppp_cat18"].strip() == "Gross domestic product"
+        ),
+        "tps00098": lambda r: (
+            r["unit"].strip() == "Percentage of gross domestic product (GDP)"
+            and r["spdeps"].strip() == "Total"
+        ),
+        "ilc_di12": lambda r: (
+            r["age"].strip() == "Total"
+            and r["statinfo"].strip() == "Gini coefficient (scale from 0 to 100)"
+        ),
+        "edat_lfse_03": lambda r: (
+            r["isced11"].strip() == "Tertiary education (levels 5-8)"
+            and r["age"].strip() == "From 25 to 64 years"
+            and r["sex"].strip() == "Total"
+            and r["unit"].strip() == "Percentage"
+        ),
+    }
+
+    unmapped_geos: set[str] = set()
+    mapped_codes: set[str] = set()
+    all_years: set[int] = set()
+    points: dict[tuple[str, str, int], tuple[int | float | None, str]] = {}
+    ind_meta: dict[str, dict] = {}
+    total_dups = 0
+
+    for ind_key, path in MACRO_FILES.items():
+        if not path.exists():
+            raise FileNotFoundError(f"Missing raw file: {path}")
+        flt = row_filters[ind_key]
+        decimals = MACRO_META_DEFS[ind_key]["decimals"]
+        dataflow = None
+        last_update = None
+        ind_years: set[int] = set()
+        flags_seen: set[str] = set()
+
+        with open(path, "r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if dataflow is None:
+                    dataflow = row["DATAFLOW"].strip()
+                    last_update = row["LAST UPDATE"].strip()
+                if not flt(row):
+                    continue
+                code = map_eurostat_geo(row["geo"].strip(), unmapped_geos)
+                if code is None:
+                    continue
+                year = int(row["TIME_PERIOD"].strip())
+                if year < V2_MIN_YEAR:
+                    continue
+
+                mapped_codes.add(code)
+                all_years.add(year)
+                ind_years.add(year)
+
+                obs_val = parse_obs_value(row["OBS_VALUE"], decimals)
+                obs_flag = row["OBS_FLAG"].strip()
+                for ch in obs_flag:
+                    flags_seen.add(ch)
+
+                key = (code, ind_key, year)
+                if key in points:
+                    total_dups += 1
+                    raise ValueError(f"Duplicate macro observation for key={key}")
+                points[key] = (obs_val, obs_flag)
+
+        ind_meta[ind_key] = {
+            **MACRO_META_DEFS[ind_key],
+            "dataflow": dataflow,
+            "last_update": last_update,
+            "years": [min(ind_years), max(ind_years)] if ind_years else [],
+            "flags_present": sorted(flags_seen),
+        }
+
+    if unmapped_geos:
+        raise ValueError(f"Unmapped macro Eurostat geographies found: {sorted(unmapped_geos)}")
+
+    years = sorted(all_years)
+    year_idx = {y: i for i, y in enumerate(years)}
+    n_years = len(years)
+    ind_order = list(MACRO_FILES.keys())
+
+    series: dict[str, dict] = {}
+    for code in sorted(mapped_codes):
+        series[code] = {}
+        for ind_key in ind_order:
+            vals: list[int | float | None] = [None] * n_years
+            flags: list[str] = [""] * n_years
+            for y in years:
+                item = points.get((code, ind_key, y))
+                if item is not None:
+                    vals[year_idx[y]] = item[0]
+                    flags[year_idx[y]] = item[1]
+            series[code][ind_key] = {"v": vals, "f": flags}
+
+    meta = {
+        "years": [years[0], years[-1]],
+        "geo_count": len(mapped_codes),
+        "unmapped_geos": 0,
+        "duplicate_keys": total_dups,
+        "indicators": ind_meta,
+    }
+    payload = {
+        "years": years,
+        "indicators": ind_order,
+        "series": series,
+    }
+    return payload, mapped_codes, meta
+
+
+def process_silc_origin() -> tuple[dict, set[str], dict]:
+    """Stream-extract v2 Eurostat EU-SILC origin-split indicators (Y_GE18, T, 2010+)."""
+    row_filters = {
+        "ilc_peps06n": lambda r: (
+            r["unit"].strip() == "Percentage"
+            and r["age"].strip() == "18 years or over"
+            and r["sex"].strip() == "Total"
+        ),
+        "ilc_li32": lambda r: (
+            r["unit"].strip() == "Percentage"
+            and r["rskpovth"].strip() == "Below 60%"
+            and r["statinfo"].strip() == "Median equivalised income"
+            and r["age"].strip() == "18 years or over"
+            and r["sex"].strip() == "Total"
+        ),
+        "ilc_di16": lambda r: (
+            r["unit"].strip() == "Purchasing power standard (PPS)"
+            and r["statinfo"].strip() == "Median equivalised income"
+            and r["age"].strip() == "18 years or over"
+            and r["sex"].strip() == "Total"
+        ),
+        "ilc_iw16": lambda r: (
+            r["unit"].strip() == "Percentage"
+            and r["age"].strip() == "18 years or over"
+            and r["sex"].strip() == "Total"
+        ),
+    }
+
+    unmapped_geos: set[str] = set()
+    mapped_codes: set[str] = set()
+    all_years: set[int] = set()
+    points: dict[tuple[str, str, str, int], tuple[int | float | None, str]] = {}
+    ind_meta: dict[str, dict] = {}
+    total_dups = 0
+
+    for ind_key, path in SILC_FILES.items():
+        if not path.exists():
+            raise FileNotFoundError(f"Missing raw file: {path}")
+        flt = row_filters[ind_key]
+        decimals = SILC_META_DEFS[ind_key]["decimals"]
+        dataflow = None
+        last_update = None
+        ind_years: set[int] = set()
+        flags_seen: set[str] = set()
+
+        with open(path, "r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if dataflow is None:
+                    dataflow = row["DATAFLOW"].strip()
+                    last_update = row["LAST UPDATE"].strip()
+                if not flt(row):
+                    continue
+                cb_code = SILC_CBIRTH_MAP.get(row["c_birth"].strip())
+                if cb_code is None:
+                    continue
+                code = map_eurostat_geo(row["geo"].strip(), unmapped_geos)
+                if code is None:
+                    continue
+                year = int(row["TIME_PERIOD"].strip())
+                if year < V2_MIN_YEAR:
+                    continue
+
+                mapped_codes.add(code)
+                all_years.add(year)
+                ind_years.add(year)
+
+                obs_val = parse_obs_value(row["OBS_VALUE"], decimals)
+                obs_flag = row["OBS_FLAG"].strip()
+                for ch in obs_flag:
+                    flags_seen.add(ch)
+
+                key = (code, ind_key, cb_code, year)
+                if key in points:
+                    total_dups += 1
+                    raise ValueError(f"Duplicate SILC observation for key={key}")
+                points[key] = (obs_val, obs_flag)
+
+        ind_meta[ind_key] = {
+            **SILC_META_DEFS[ind_key],
+            "dataflow": dataflow,
+            "last_update": last_update,
+            "years": [min(ind_years), max(ind_years)] if ind_years else [],
+            "flags_present": sorted(flags_seen),
+        }
+
+    if unmapped_geos:
+        raise ValueError(f"Unmapped SILC Eurostat geographies found: {sorted(unmapped_geos)}")
+
+    years = sorted(all_years)
+    year_idx = {y: i for i, y in enumerate(years)}
+    n_years = len(years)
+    ind_order = list(SILC_FILES.keys())
+    cbirth_order = ["NAT", "FOR", "EU_FOR", "NON_EU_FOR"]
+
+    series: dict[str, dict] = {}
+    for code in sorted(mapped_codes):
+        series[code] = {}
+        for ind_key in ind_order:
+            series[code][ind_key] = {}
+            for cb_code in cbirth_order:
+                vals: list[int | float | None] = [None] * n_years
+                flags: list[str] = [""] * n_years
+                for y in years:
+                    item = points.get((code, ind_key, cb_code, y))
+                    if item is not None:
+                        vals[year_idx[y]] = item[0]
+                        flags[year_idx[y]] = item[1]
+                series[code][ind_key][cb_code] = {"v": vals, "f": flags}
+
+    meta = {
+        "years": [years[0], years[-1]],
+        "age": "Y_GE18",
+        "sex": "T",
+        "geo_count": len(mapped_codes),
+        "unmapped_geos": 0,
+        "duplicate_keys": total_dups,
+        "indicators": ind_meta,
+    }
+    payload = {
+        "years": years,
+        "age": "Y_GE18",
+        "sex": "T",
+        "indicators": ind_order,
+        "c_birth": cbirth_order,
+        "series": series,
+    }
+    return payload, mapped_codes, meta
+
+
 def build_metadata(
     ess_codes: set[str],
     lfs_codes: set[str],
+    macro_codes: set[str],
+    silc_codes: set[str],
     ess_meta: dict,
     lfs_meta: dict,
+    macro_meta: dict,
+    silc_meta: dict,
 ) -> dict:
-    all_codes = sorted(ess_codes | lfs_codes)
+    all_codes = sorted(ess_codes | lfs_codes | macro_codes | silc_codes)
     countries = {}
     for code in all_codes:
         if code not in COUNTRY_LABELS:
@@ -515,6 +915,8 @@ def build_metadata(
             "fr": fr,
             "in_ess": code in ess_codes,
             "in_lfs": code in lfs_codes,
+            "in_macro": code in macro_codes,
+            "in_silc": code in silc_codes,
             "is_aggregate": code in {"EU27", "EA21"},
         }
 
@@ -583,20 +985,7 @@ def build_metadata(
                 "freq": "Annual",
                 "geo_count": lfs_meta["geo_count"],
                 "unmapped_geos": lfs_meta["unmapped_geos"],
-                "flags": {
-                    "b": {
-                        "en": "Break in time series",
-                        "fr": "Rupture de série",
-                    },
-                    "u": {
-                        "en": "Low reliability",
-                        "fr": "Faible fiabilité",
-                    },
-                    "d": {
-                        "en": "Definition differs",
-                        "fr": "Définition différente",
-                    },
-                },
+                "flags": EUROSTAT_FLAGS,
                 "dimensions": {
                     "ages": {
                         "Y20-64": {"en": "20–64 years", "fr": "20–64 ans"},
@@ -624,7 +1013,18 @@ def build_metadata(
                     "Major break-in-series ('b') transitions occur in 2005 and 2021."
                 ),
             },
+            "macro": macro_meta,
+            "silc_origin": {
+                **silc_meta,
+                "note": (
+                    "Uses canonical EU27-2020 origin definitions (NAT, FOR, EU_FOR, NON_EU_FOR); "
+                    "historical EU28/EU27(2007-2013) origin splits and rolling historical EU/EA "
+                    "aggregates are excluded to avoid duplication. No TOTAL origin row exists in "
+                    "these four Eurostat origin-split tables."
+                ),
+            },
         },
+        "eurostat_flags": EUROSTAT_FLAGS,
         "countries": countries,
         "ess_indicators": ess_indicators,
     }
@@ -641,6 +1041,23 @@ def write_json(path: Path, data: dict, compact: bool = False) -> int:
     return path.stat().st_size
 
 
+def fmt_spot(years: list[int], series_obj: dict, target_year: int | None = None, unit: str = "") -> str:
+    if target_year is not None:
+        if target_year not in years:
+            return "n/a"
+        i = years.index(target_year)
+        v = series_obj["v"][i]
+        f = series_obj["f"][i]
+        if v is None:
+            return f"null ({f or '-'})"
+        return f"{v}{unit} [{f or '-'}]"
+    for i in range(len(years) - 1, -1, -1):
+        v = series_obj["v"][i]
+        if v is not None:
+            return f"{years[i]}: {v}{unit} [{series_obj['f'][i] or '-'}]"
+    return "n/a"
+
+
 def main() -> None:
     if not ESS_FILE.exists():
         raise FileNotFoundError(f"Missing raw file: {ESS_FILE}")
@@ -649,7 +1066,18 @@ def main() -> None:
 
     ess_payload, ess_codes, ess_meta = process_ess()
     lfs_payload, lfs_codes, lfs_meta = process_lfs()
-    metadata = build_metadata(ess_codes, lfs_codes, ess_meta, lfs_meta)
+    macro_payload, macro_codes, macro_meta = process_macro()
+    silc_payload, silc_codes, silc_meta = process_silc_origin()
+    metadata = build_metadata(
+        ess_codes,
+        lfs_codes,
+        macro_codes,
+        silc_codes,
+        ess_meta,
+        lfs_meta,
+        macro_meta,
+        silc_meta,
+    )
 
     meta_size = write_json(OUT_DIR / "metadata.json", metadata, compact=False)
     ess_size = write_json(
@@ -658,45 +1086,47 @@ def main() -> None:
     lfs_size = write_json(
         OUT_DIR / "lfsa_ergacob_summary.json", lfs_payload, compact=True
     )
+    macro_size = write_json(
+        OUT_DIR / "eurostat_macro_summary.json", macro_payload, compact=True
+    )
+    silc_size = write_json(
+        OUT_DIR / "eurostat_silc_origin_summary.json", silc_payload, compact=True
+    )
 
-    total_kb = (meta_size + ess_size + lfs_size) / 1024.0
-    print(f"Generated metadata.json:              {meta_size:>10,} bytes ({meta_size/1024:.1f} KB)")
-    print(f"Generated ess11_country_summary.json: {ess_size:>10,} bytes ({ess_size/1024:.1f} KB)")
-    print(f"Generated lfsa_ergacob_summary.json:  {lfs_size:>10,} bytes ({lfs_size/1024:.1f} KB)")
-    print(f"Total processed size:                 {total_kb:.1f} KB")
-    print(f"ESS max |anweight - pspwght*pweight|: {ess_meta['max_anweight_product_diff']}")
-    print(f"Eurostat mapped geos: {lfs_meta['geo_count']}, unmapped: {lfs_meta['unmapped_geos']}")
+    total_kb = (meta_size + ess_size + lfs_size + macro_size + silc_size) / 1024.0
+    print(f"Generated metadata.json:                    {meta_size:>10,} bytes ({meta_size/1024:.1f} KB)")
+    print(f"Generated ess11_country_summary.json:       {ess_size:>10,} bytes ({ess_size/1024:.1f} KB)")
+    print(f"Generated lfsa_ergacob_summary.json:        {lfs_size:>10,} bytes ({lfs_size/1024:.1f} KB)")
+    print(f"Generated eurostat_macro_summary.json:      {macro_size:>10,} bytes ({macro_size/1024:.1f} KB)")
+    print(f"Generated eurostat_silc_origin_summary.json:{silc_size:>10,} bytes ({silc_size/1024:.1f} KB)")
+    print(f"Total processed size:                       {total_kb:.1f} KB ({total_kb/1024:.2f} MB)")
+    print(f"ESS max |anweight - pspwght*pweight|:       {ess_meta['max_anweight_product_diff']}")
+    print(f"Eurostat LFS   geos={lfs_meta['geo_count']}, unmapped={lfs_meta['unmapped_geos']}")
+    print(f"Eurostat Macro geos={macro_meta['geo_count']}, unmapped={macro_meta['unmapped_geos']}, dups={macro_meta['duplicate_keys']}")
+    print(f"Eurostat SILC  geos={silc_meta['geo_count']}, unmapped={silc_meta['unmapped_geos']}, dups={silc_meta['duplicate_keys']}")
 
-    # Spot-check FR, DE, SE
-    print("\n--- Spot-Check: ESS11 (anweight) ---")
-    by_code = {c["code"]: c for c in ess_payload["countries"]}
-    for code in ("FR", "DE", "SE"):
-        row = by_code[code]
-        trst = row["means"]["trstprl"]
-        stf = row["means"]["stfeco"]
-        print(
-            f"  {code}: trstprl mean={trst['mean']:.2f} (n_valid={trst['n_valid']}, pct_high={trst['pct_high']}%), "
-            f"stfeco mean={stf['mean']:.2f} (n_valid={stf['n_valid']}, pct_high={stf['pct_high']}%)"
-        )
+    # Spot-check FR, DE, SE for macro indicators
+    print("\n--- Spot-Check: Eurostat Macro (2024 & latest) ---")
+    myears = macro_payload["years"]
+    for ind_key in ("tec00114", "tps00098", "ilc_di12", "edat_lfse_03"):
+        print(f"  {ind_key}:")
+        for code in ("FR", "DE", "SE"):
+            s = macro_payload["series"][code][ind_key]
+            print(f"    {code}: 2024={fmt_spot(myears, s, 2024)} | latest={fmt_spot(myears, s)}")
 
-    print("\n--- Spot-Check: Eurostat lfsa_ergacob (Y20-64, Total) ---")
-    years = lfs_payload["years"]
-    for code in ("FR", "DE", "SE"):
-        print(f"  {code}:")
-        for cb in ("NAT", "FOR"):
-            s = lfs_payload["series"][code]["Y20-64"]["T"][cb]
-            latest_idx = None
-            for idx in range(len(years) - 1, -1, -1):
-                if s["v"][idx] is not None:
-                    latest_idx = idx
-                    break
-            if latest_idx is not None:
-                print(
-                    f"    {cb}: year={years[latest_idx]}, value={s['v'][latest_idx]}%, "
-                    f"flag={s['f'][latest_idx]!r}"
-                )
-            else:
-                print(f"    {cb}: no non-null values")
+    # Spot-check FR, DE, SE for EU-SILC origin indicators
+    print("\n--- Spot-Check: Eurostat EU-SILC Origin (Y_GE18, T, 2024 & latest) ---")
+    syears = silc_payload["years"]
+    for ind_key in ("ilc_peps06n", "ilc_li32", "ilc_di16", "ilc_iw16"):
+        unit = " PPS" if ind_key == "ilc_di16" else "%"
+        print(f"  {ind_key}:")
+        for code in ("FR", "DE", "SE"):
+            nat_s = silc_payload["series"][code][ind_key]["NAT"]
+            for_s = silc_payload["series"][code][ind_key]["FOR"]
+            print(
+                f"    {code}: NAT 2024={fmt_spot(syears, nat_s, 2024, unit)} / latest={fmt_spot(syears, nat_s, None, unit)}"
+                f"  ||  FOR 2024={fmt_spot(syears, for_s, 2024, unit)} / latest={fmt_spot(syears, for_s, None, unit)}"
+            )
 
 
 if __name__ == "__main__":

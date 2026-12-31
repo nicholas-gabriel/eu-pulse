@@ -1,5 +1,5 @@
 /* ==========================================================================
-   European Pulse — Static Institutional Dashboard (Vanilla JS + Chart.js 4)
+   European Pulse v2 — Static Institutional Dashboard (Vanilla JS + Chart.js)
    Loads pre-aggregated JSON files from ./data/processed/ via relative paths.
    ========================================================================== */
 
@@ -8,7 +8,6 @@
 
   const PALETTE = {
     navy: "#1b365d",
-    navyMuted: "#34547e",
     navySoft: "rgba(27, 54, 93, 0.12)",
     slate: "#547292",
     teal: "#0f766e",
@@ -18,12 +17,14 @@
     ink: "#142033",
     inkMuted: "#657285",
     hincfel: {
-      "1": "#1b365d", // Living comfortably
-      "2": "#5f84a2", // Coping
-      "3": "#d49a5b", // Difficult
-      "4": "#9b4a42", // Very difficult
+      "1": "#1b365d",
+      "2": "#5f84a2",
+      "3": "#d49a5b",
+      "4": "#9b4a42",
     },
   };
+
+  const VALID_FLAGS = new Set(["b", "d", "e", "p", "u"]);
 
   const I18N = {
     en: {
@@ -31,10 +32,16 @@
       kicker: "European Institutional Data",
       title: "European Pulse",
       subtitle:
-        "Country-level public perceptions (ESS Round 11) and employment rates by country of birth (Eurostat, 1995–2025).",
+        "Country-level public perceptions (ESS Round 11), outcomes by country of birth, and macro socio-economic context (Eurostat).",
       tabEss: "Public Perceptions (ESS11)",
-      tabLfs: "Employment by Origin (Eurostat)",
-      tabCross: "Perceptions vs. Labor",
+      tabLfs: "Outcomes by Origin",
+      tabCross: "Perceptions vs. Macro Context",
+      exportPng: "Export PNG",
+      exportPdf: "Export PDF",
+      exportCsv: "Export CSV",
+      exportPngTitle: "Download full active tab as 2x PNG",
+      exportPdfTitle: "Open print view / save as PDF",
+      exportCsvTitle: "Download current table as UTF-8 CSV",
       loading: "Loading pre-aggregated datasets…",
       loadError:
         "Unable to load ./data/processed/*.json. If opened via file://, serve this folder locally (e.g., python -m http.server 8000).",
@@ -57,25 +64,25 @@
       kpiHighest: "Highest Country",
       kpiLowest: "Lowest Country",
       kpiValidSample: "Valid Sample",
-      kpiPooledMeta: "anweight · 30 countries",
+      kpiPooledMeta: "Population-weighted · 30 countries",
       kpiValidMeta: (nMissing, nCountries) =>
-        `${nCountries} countries · ${nMissing} excluded (missing)`,
+        `${nCountries} countries · ${nMissing} missing excluded`,
       kpiComfortPlus: "Comfortable + Coping",
       pooledLabel: "Pooled (30 countries)",
       pooledShort: "Pooled",
       essChartSubMean:
-        "Ranked weighted mean on a 0–10 scale (anweight). Dashed line shows the population-weighted 30-country benchmark.",
+        "Ranked weighted mean on a 0–10 scale. Dashed line shows the population-weighted 30-country benchmark.",
       essChartSubHigh:
-        "Weighted percentage of valid respondents answering 7–10 on the 0–10 scale. Dashed line shows the 30-country benchmark.",
+        "Weighted share of valid respondents answering 7–10 on the 0–10 scale. Dashed line shows the 30-country benchmark.",
       essChartSubHincfel:
-        "100% stacked distribution of household income feeling (anweight), ordered by combined Comfortable + Coping share.",
-      essChartNote: "Scale: higher = more positive / higher trust",
+        "100% stacked distribution of household income comfort, ordered by combined Comfortable + Coping share.",
+      essChartNote: "Higher = more positive / higher trust",
       essChartNoteHincfel: "Share of valid responses (%)",
       essFootnoteUA:
-        "* Ukraine (UA): per ESS11 codebook, post-stratification adjustment in pspwght/anweight is set to 1.00; pweight uses January 2022 population statistics.",
+        "* Ukraine (UA): per the ESS11 codebook, post-stratification adjustment is set to 1.00; population weight uses January 2022 statistics.",
       essTableTitle: "Country Comparison Table",
       essTableSub:
-        "Click column headers to sort. Estimates use ESS analysis weight (anweight).",
+        "Click column headers to sort. Estimates use ESS population-and-design weights (see Methodology for details).",
       colRank: "#",
       colCountry: "Country",
       colMean: "Mean (0–10)",
@@ -88,60 +95,215 @@
       colVeryDiff: "Very difficult",
       uaBadge: "Caveat",
       uaTooltip:
-        "Ukraine (UA): Post-stratification adjustment set to 1.00 in pspwght/anweight; pweight based on Jan 2022 population stats (ESS11 codebook).",
+        "Ukraine (UA): post-stratification adjustment set to 1.00; population weight based on Jan 2022 statistics (ESS11 codebook).",
       tooltipMissing: "Missing / excluded",
       tooltipValid: "Valid n",
       tooltipMeanAxis: "Weighted mean (0–10)",
-      tooltipPctAxis: "Share (%) ",
+      tooltipVarPrefix: "Variable",
 
-      // Tab 2
+      // Tab 2 (Employment + EU-SILC origin)
+      lblLfsIndicator: "Indicator",
       lblLfsGeo: "Country / Aggregate",
       lblLfsAge: "Age Band",
       lblLfsSex: "Sex",
-      lblLfsTotal: "Show Total",
+      lblLfsTotal: "Show total",
+      lblLfsScope: "Scope",
+      scopeAdults: "Adults 18+ · Total",
       optAggregates: "Regional Aggregates",
       optCountries: "Countries (A–Z)",
-      kpiNat: "Native-born (NAT)",
-      kpiFor: "Foreign-born (FOR)",
-      kpiGap: "Gap (NAT − FOR)",
+      optGroupLabor: "Labor Market (EU-LFS)",
+      optGroupSilc: "Poverty & Income (EU-SILC, Adults 18+)",
+      originIndicators: {
+        lfsa_ergacob: {
+          label: "Employment rate (%)",
+          yAxis: "Employment rate (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: (age, sex) =>
+            `Annual employment rate by country of birth (${age}, ${sex}, 1995–2025). Dashed guides mark major EU-LFS breaks (2005, 2021).`,
+        },
+        ilc_peps06n: {
+          label: "At risk of poverty or social exclusion (%)",
+          yAxis: "At risk of poverty or exclusion (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: () =>
+            "Annual share of adults (18+) at risk of poverty or social exclusion by country of birth (2015–2025).",
+        },
+        ilc_li32: {
+          label: "At-risk-of-poverty rate (%)",
+          yAxis: "At-risk-of-poverty rate (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: () =>
+            "Annual share of adults (18+) below 60% of median equivalised income by country of birth (2015–2025).",
+        },
+        ilc_di16: {
+          label: "Median equivalised income (PPS)",
+          yAxis: "Median equivalised income (PPS)",
+          unitType: "pps",
+          unitLabel: "PPS",
+          gapUnit: "PPS",
+          sub: () =>
+            "Annual median equivalised net income in Purchasing Power Standard (PPS) for adults (18+) by country of birth (2010–2025).",
+        },
+        ilc_iw16: {
+          label: "In-work poverty rate (%)",
+          yAxis: "In-work poverty rate (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: () =>
+            "Annual share of employed adults (18+) at risk of poverty by country of birth (2010–2025).",
+        },
+      },
+      kpiNat: "Native-born",
+      kpiFor: "Foreign-born",
+      kpiGap: "Gap (Native − Foreign-born)",
       kpiYearMeta: (y) => `Latest available: ${y}`,
-      kpiGapMeta: (y) => `Percentage points · ${y}`,
+      kpiGapMetaPct: (y) => `Percentage points · ${y}`,
+      kpiGapMetaPps: (y) => `Purchasing Power Standard · ${y}`,
       kpiNoData: "No data in selection",
-      lfsChartTitle: (geo, age, sex) => `${geo} — Employment Rate (${age}, ${sex})`,
-      lfsChartSub:
-        "Annual employment rate (%) by country of birth, 1995–2025. Dashed vertical guides mark major EU-LFS breaks (2005, 2021).",
       keySolid: "Standard value",
-      keyHollow: "Flagged value (b, d, or u — hover point for details)",
-      lfsChartYAxis: "Employment rate (%)",
-      lfsFootnote:
-        "Flags: b = break in time series · d = definition differs · u = low reliability. Hover any point for exact values and flag details.",
-      lfsFlagAlertPrefix: (year) => `Latest-year quality note (${year}): `,
-      lfsTableSummary: "Annual time-series table (NAT, FOR, EU_FOR, NON_EU_FOR, Gap)",
+      keyHollow: "Flagged value (b, d, e, p, u — hover point for details)",
+      originChartTitle: (geo, indLabel) => `${geo} — ${indLabel}`,
+      originFootnote:
+        "Quality notes: b = break in series · d = definition differs · e = estimated · p = provisional · u = low reliability. Hover any point for technical codes and details.",
+      originFlagAlertPrefix: (year) => `Latest-year quality note (${year}): `,
+      originTableSummary: "Annual time-series table",
+      originTableSub: (datasetCode) =>
+        `Most recent years shown first. Source code: ${datasetCode}.`,
       colYear: "Year",
-      colGap: "Gap (pp)",
-      colFlags: "Flags (NAT / FOR)",
-      flagClean: "None",
+      colNatShort: "Native-born",
+      colForShort: "Foreign-born",
+      colEuForShort: "EU-born",
+      colNonEuShort: "Non-EU-born",
+      colTotalShort: "Total",
+      colGapPct: "Gap (pp)",
+      colGapPps: "Gap (PPS)",
+      colNotes: "Quality notes (Native / Foreign)",
+      noteClean: "None",
       seriesShort: {
-        NAT: "Native-born (NAT)",
-        FOR: "Foreign-born (FOR)",
-        EU_FOR: "EU-born, other EU27 (EU_FOR)",
-        NON_EU_FOR: "Non-EU-born (NON_EU_FOR)",
-        TOTAL: "Total population (TOTAL)",
+        NAT: "Native-born",
+        FOR: "Foreign-born",
+        EU_FOR: "EU-born (other EU27)",
+        NON_EU_FOR: "Non-EU-born",
+        TOTAL: "Total population",
       },
       breakLabel: (y) => `Break (${y})`,
 
       // Tab 3
-      lblCrossX: "X-axis (Eurostat, Y20-64, Total)",
-      lblCrossY: "Y-axis (ESS11 weighted mean, 0–10)",
-      lblCrossYear: "Eurostat Year",
+      lblCrossX: "X-axis (Context indicator)",
+      lblCrossY: "Y-axis (Public perception, 0–10)",
+      lblCrossYear: "Reference Year",
       lblCrossHighlight: "Highlight Country",
       optNone: "None",
-      crossXOptions: {
-        TOTAL: "Total employment rate (TOTAL, %)",
-        NAT: "Native-born employment rate (NAT, %)",
-        FOR: "Foreign-born employment rate (FOR, %)",
-        GAP: "Employment gap (NAT − FOR, pp)",
-        NON_EU_FOR: "Non-EU-born employment rate (NON_EU_FOR, %)",
+      crossGroupMacro: "Macro & Social Context",
+      crossGroupLabor: "Labor Market & Origin Gaps",
+      crossXDefs: {
+        tec00114: {
+          group: "macro",
+          label: "GDP per capita (PPS, EU27 = 100)",
+          short: "GDP per capita (EU27=100)",
+          axis: "GDP per capita (PPS, EU27 = 100)",
+          unitType: "index",
+          unitLabel: "",
+          signed: false,
+          source: "tec00114",
+        },
+        tps00098: {
+          group: "macro",
+          label: "Social protection expenditure (% of GDP)",
+          short: "Social protection (% GDP)",
+          axis: "Social protection expenditure (% of GDP)",
+          unitType: "pct2",
+          unitLabel: "%",
+          signed: false,
+          source: "tps00098",
+        },
+        ilc_di12: {
+          group: "macro",
+          label: "Income inequality — Gini index (0–100)",
+          short: "Gini index (0–100)",
+          axis: "Gini index (0–100)",
+          unitType: "gini",
+          unitLabel: "",
+          signed: false,
+          source: "ilc_di12",
+        },
+        edat_lfse_03: {
+          group: "macro",
+          label: "Tertiary educational attainment (25–64, %)",
+          short: "Tertiary attainment (%)",
+          axis: "Tertiary educational attainment, 25–64 (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          signed: false,
+          source: "edat_lfse_03",
+        },
+        TOTAL: {
+          group: "labor",
+          label: "Total employment rate (%)",
+          short: "Total employment (%)",
+          axis: "Total employment rate, 20–64 (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          signed: false,
+          source: "lfsa_ergacob · TOTAL",
+        },
+        NAT: {
+          group: "labor",
+          label: "Native-born employment rate (%)",
+          short: "Native employment (%)",
+          axis: "Native-born employment rate, 20–64 (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          signed: false,
+          source: "lfsa_ergacob · NAT",
+        },
+        FOR: {
+          group: "labor",
+          label: "Foreign-born employment rate (%)",
+          short: "Foreign-born employment (%)",
+          axis: "Foreign-born employment rate, 20–64 (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          signed: false,
+          source: "lfsa_ergacob · FOR",
+        },
+        GAP: {
+          group: "labor",
+          label: "Employment gap, native − foreign-born (pp)",
+          short: "Employment gap (pp)",
+          axis: "Employment gap, native − foreign-born (pp)",
+          unitType: "pct",
+          unitLabel: " pp",
+          signed: true,
+          source: "lfsa_ergacob · NAT−FOR",
+        },
+        AROPE_GAP: {
+          group: "labor",
+          label: "Poverty/exclusion gap, foreign − native (pp)",
+          short: "AROPE gap (pp)",
+          axis: "Poverty/exclusion gap, foreign − native (pp)",
+          unitType: "pct",
+          unitLabel: " pp",
+          signed: true,
+          source: "ilc_peps06n · FOR−NAT",
+        },
+        INC_GAP: {
+          group: "labor",
+          label: "Median income gap, native − foreign-born (PPS)",
+          short: "Income gap (PPS)",
+          axis: "Median income gap, native − foreign-born (PPS)",
+          unitType: "pps",
+          unitLabel: " PPS",
+          signed: true,
+          source: "ilc_di16 · NAT−FOR",
+        },
       },
       kpiCrossN: "Matched Countries (N)",
       kpiCrossNMeta: (tot) => `Sovereign countries out of ${tot} ESS11`,
@@ -152,59 +314,68 @@
       kpiCrossInsufficient: "Insufficient sample",
       crossChartTitle: (yName, xName) => `${yName} vs. ${xName}`,
       crossChartSub: (yr) =>
-        `Country-level scatter plot comparing ESS Round 11 (2023–2024 fieldwork, anweight) with Eurostat lfsa_ergacob (${yr}, Y20-64, Total). Aggregates EU27 & EA21 excluded.`,
-      crossChartNote: "Dashed line = OLS linear fit",
+        `Country-level comparison of ESS Round 11 (2023–2024 fieldwork) and Eurostat (${yr}). EU27 and Euro area aggregates excluded.`,
+      crossYearFallback: (reqYr, effYr) =>
+        `Note: ${effYr} is the latest available year for social protection expenditure (no ${reqYr} release yet); displaying ${effYr} values.`,
       crossKeySolid: "Standard country",
-      crossKeyHollow: "Flagged Eurostat value (b, d, u)",
-      crossKeyHighlight: "Highlighted country",
+      crossKeyHollow: "Flagged value (b, d, e, p, u)",
+      crossKeyHighlight: "Selected country",
       crossKeyOls: "OLS linear fit",
-      crossOlsLabel: (slope, intercept) =>
-        `OLS fit (y = ${slope}x ${intercept})`,
       crossEcoCallout:
         "Ecological correlation across countries only — does not imply individual-level causation.",
       crossExcludedPrefix: (yr) =>
         `Excluded ESS11 countries (${yr}, unavailable in Eurostat or missing data): `,
       crossExcludedNone: "No ESS11 countries excluded for this selection.",
       crossTableTitle: "Matched Countries Data",
-      crossTableSub: (yr) =>
-        `Click column headers to sort. Eurostat reference year: ${yr} (Y20-64, Total). ESS11 uses anweight.`,
-      crossColX: (code) =>
-        code === "GAP" ? "Gap NAT−FOR (pp)" : `Eurostat ${code} (%)`,
-      crossColY: (key) => `ESS11 ${key} (0–10)`,
+      crossTableSub: (yr, xSrc, yKey) =>
+        `Click column headers to sort. Reference year: ${yr}. Codes: ${xSrc} / ESS11 ${yKey}.`,
       crossFieldwork: "ESS fieldwork",
-      crossTooltipMissing: "Excluded",
+      crossSourceLabel: "Code",
 
       // Methodology
       methSummary: "Methodology, Sources & Limitations",
       methEssTitle: "European Social Survey (ESS11)",
-      methLfsTitle: "Eurostat Labour Force Survey",
-      methRepTitle: "Neutrality & Reproducibility",
+      methOriginTitle: "Labor & EU-SILC Origin Datasets",
+      methMacroTitle: "Macro Context Datasets",
+      methRepTitle: "Neutrality, Flags & Reproducibility",
       methEssHtml: (meta) => {
         const s = meta.sources.ess11;
         return `
           <p><strong>Dataset:</strong> <code>${s.dataset}</code> (Round ${s.round}, edition ${s.edition}, prod. ${s.proddate}). DOI: <a href="https://doi.org/${s.doi}" target="_blank" rel="noopener noreferrer">${s.doi}</a>. Fieldwork: ${s.fieldwork[0]} to ${s.fieldwork[1]}.</p>
-          <p><strong>Weighting:</strong> All country and pooled estimates apply <code>anweight</code> (<code>pspwght × pweight</code>). The pooled benchmark is therefore population-weighted across all 30 participating countries.</p>
-          <p><strong>Missing values:</strong> Strict range filtering retains <code>0–10</code> for scale items (excluding <code>77</code>, <code>88</code>, <code>99</code>) and <code>1–4</code> for <code>hincfel</code> (excluding <code>7</code>, <code>8</code>, <code>9</code>). <em>% High</em> represents respondents answering <code>7–10</code>.</p>
+          <p><strong>Weighting &amp; missing codes:</strong> Estimates use <code>anweight</code> (<code>pspwght × pweight</code>). Strict filtering keeps <code>0–10</code> (excludes <code>77</code>, <code>88</code>, <code>99</code>) and <code>1–4</code> for <code>hincfel</code> (excludes <code>7</code>, <code>8</code>, <code>9</code>). <em>% High</em> = weighted share answering <code>7–10</code>.</p>
           <p><strong>Ukraine (UA) caveat:</strong> ${s.caveats.UA}</p>
         `;
       },
-      methLfsHtml: (meta) => {
-        const s = meta.sources.lfs;
+      methOriginHtml: (meta) => {
+        const l = meta.sources.lfs;
+        const si = meta.sources.silc_origin.indicators;
         return `
-          <p><strong>Dataset:</strong> <code>${s.dataflow}</code> (annual, %, ${s.years[0]}–${s.years[1]}). Last updated: ${s.last_update}. ${s.geo_count} geographies mapped cleanly to ISO2 codes plus <code>EU27</code> and <code>EA21</code>.</p>
-          <p><strong>Quality flags:</strong></p>
+          <p><strong>Employment (EU-LFS):</strong> <code>${l.dataflow}</code> (${l.years[0]}–${l.years[1]}, updated ${l.last_update}). Major EU-LFS breaks occur in <strong>2005</strong> and <strong>2021</strong>.</p>
+          <p><strong>Poverty &amp; income (EU-SILC, adults 18+, Total):</strong> <code>ilc_peps06n</code> (${si.ilc_peps06n.years[0]}–${si.ilc_peps06n.years[1]}), <code>ilc_li32</code> (${si.ilc_li32.years[0]}–${si.ilc_li32.years[1]}), <code>ilc_di16</code> in PPS (${si.ilc_di16.years[0]}–${si.ilc_di16.years[1]}), and <code>ilc_iw16</code> (${si.ilc_iw16.years[0]}–${si.ilc_iw16.years[1]}). Canonical EU27-2020 origin definitions only (<code>NAT</code>, <code>FOR</code>, <code>EU_FOR</code>, <code>NON_EU_FOR</code>); no <code>TOTAL</code> row exists in these four tables.</p>
+        `;
+      },
+      methMacroHtml: (meta) => {
+        const mi = meta.sources.macro.indicators;
+        return `
           <ul>
-            <li><span class="badge badge-flag-b">b</span> Break in time series (major LFS revisions in <strong>2005</strong> and <strong>2021</strong>).</li>
-            <li><span class="badge badge-flag-d">d</span> Definition differs from standard EU-LFS concept.</li>
-            <li><span class="badge badge-flag-u">u</span> Low reliability due to smaller sample sizes.</li>
+            <li><code>tec00114</code> — GDP per capita in PPS, EU27 = 100 (${mi.tec00114.years[0]}–${mi.tec00114.years[1]}).</li>
+            <li><code>tps00098</code> — Social protection expenditure, % of GDP (${mi.tps00098.years[0]}–${mi.tps00098.years[1]}).</li>
+            <li><code>ilc_di12</code> — Gini coefficient of disposable income, 0–100 (${mi.ilc_di12.years[0]}–${mi.ilc_di12.years[1]}).</li>
+            <li><code>edat_lfse_03</code> — Tertiary education attainment, 25–64, ISCED 5–8 (${mi.edat_lfse_03.years[0]}–${mi.edat_lfse_03.years[1]}).</li>
           </ul>
-          <p style="margin-top:0.5rem;"><strong>Scope:</strong> Excludes <em>No response</em> and the redundant <em>EU27 (all)</em> category to focus on native vs. foreign-born comparisons.</p>
+          <p style="margin-top:0.5rem;"><strong>Fiscal scope note:</strong> National social protection expenditure (<code>tps00098</code>) is a macro country-level aggregate and does <strong>not</strong> measure individual or origin-group net fiscal contributions.</p>
         `;
       },
       methRepHtml: () => `
-        <p>This dashboard displays <strong>country-level institutional aggregates only</strong>—no individual-level records, no sub-national origin mapping, and no prescriptive scoring.</p>
-        <p>All processed JSON files are generated reproducibly by <code>scripts/build_data.py</code> (Python standard library) and mirrored in DuckDB/PostgreSQL-compatible queries under <code>sql/</code>.</p>
-        <p>No tracking, cookies, or backend server required at runtime.</p>
+        <p><strong>Eurostat quality notes:</strong>
+          <span class="badge badge-flag-b">b</span> Break in series &nbsp;
+          <span class="badge badge-flag-d">d</span> Definition differs &nbsp;
+          <span class="badge badge-flag-e">e</span> Estimated &nbsp;
+          <span class="badge badge-flag-p">p</span> Provisional &nbsp;
+          <span class="badge badge-flag-u">u</span> Low reliability
+        </p>
+        <p>Country-level institutional aggregates only — no individual records, no sub-national mapping, no scoring, and no tracking. Tab 3 correlations are ecological and do not imply individual-level causation.</p>
+        <p>Reproducible ETL: <code>scripts/build_data.py</code> (Python stdlib). Mirror queries: <code>sql/01_ess11_country_summary.sql</code>, <code>sql/02_lfsa_ergacob_summary.sql</code>, <code>sql/03_eurostat_macro_and_silc.sql</code>.</p>
       `,
       footerMeta: (date) =>
         `European Pulse · Static build · Processed data generated ${date} · Total payload < 1 MB`,
@@ -215,10 +386,16 @@
       kicker: "Données institutionnelles européennes",
       title: "Pouls Européen",
       subtitle:
-        "Perceptions publiques par pays (ESS vague 11) et taux d'emploi selon le pays de naissance (Eurostat, 1995–2025).",
+        "Perceptions publiques par pays (ESS vague 11), situation selon le pays de naissance et contexte macroéconomique (Eurostat).",
       tabEss: "Perceptions publiques (ESS11)",
-      tabLfs: "Emploi par origine (Eurostat)",
-      tabCross: "Perceptions vs Emploi",
+      tabLfs: "Situation par origine",
+      tabCross: "Perceptions vs Contexte macro",
+      exportPng: "Exporter PNG",
+      exportPdf: "Exporter PDF",
+      exportCsv: "Exporter CSV",
+      exportPngTitle: "Télécharger l'onglet actif complet en PNG 2x",
+      exportPdfTitle: "Ouvrir l'aperçu avant impression / enregistrer en PDF",
+      exportCsvTitle: "Télécharger le tableau affiché en CSV (UTF-8)",
       loading: "Chargement des données pré-agrégées…",
       loadError:
         "Impossible de charger ./data/processed/*.json. Si ouvert via file://, lancez un serveur local (ex. python -m http.server 8000).",
@@ -241,25 +418,25 @@
       kpiHighest: "Pays le plus élevé",
       kpiLowest: "Pays le plus bas",
       kpiValidSample: "Échantillon valide",
-      kpiPooledMeta: "anweight · 30 pays",
+      kpiPooledMeta: "Pondéré par population · 30 pays",
       kpiValidMeta: (nMissing, nCountries) =>
         `${nCountries} pays · ${nMissing} exclus (manquants)`,
       kpiComfortPlus: "Confortable + Se débrouille",
       pooledLabel: "Ensemble pondéré (30 pays)",
       pooledShort: "Moy. pond.",
       essChartSubMean:
-        "Moyenne pondérée classée sur une échelle de 0 à 10 (anweight). La ligne pointillée indique la moyenne pondérée des 30 pays.",
+        "Moyenne pondérée classée sur une échelle de 0 à 10. La ligne pointillée indique la moyenne pondérée des 30 pays.",
       essChartSubHigh:
         "Part pondérée des répondants valides choisissant 7–10 sur l'échelle 0–10. La ligne pointillée indique la référence des 30 pays.",
       essChartSubHincfel:
-        "Distribution à 100 % du ressenti sur le revenu du ménage (anweight), classée par part cumulée « Confortable + Se débrouille ».",
-      essChartNote: "Échelle : plus élevé = plus positif / confiance plus forte",
+        "Distribution à 100 % du ressenti sur le revenu du ménage, classée par part cumulée « Confortable + Se débrouille ».",
+      essChartNote: "Plus élevé = plus positif / confiance plus forte",
       essChartNoteHincfel: "Part des réponses valides (%)",
       essFootnoteUA:
-        "* Ukraine (UA) : selon le codebook ESS11, l'ajustement de post-stratification (pspwght/anweight) est fixé à 1,00 ; pweight repose sur la population de janvier 2022.",
+        "* Ukraine (UA) : selon le codebook ESS11, l'ajustement de post-stratification est fixé à 1,00 ; le poids démographique repose sur janvier 2022.",
       essTableTitle: "Tableau comparatif par pays",
       essTableSub:
-        "Cliquez sur les en-têtes pour trier. Estimations pondérées avec anweight.",
+        "Cliquez sur les en-têtes pour trier. Estimations pondérées (voir Méthodologie pour les détails techniques).",
       colRank: "Rang",
       colCountry: "Pays",
       colMean: "Moy. (0–10)",
@@ -272,62 +449,217 @@
       colVeryDiff: "Très difficile",
       uaBadge: "Note",
       uaTooltip:
-        "Ukraine (UA) : post-stratification fixée à 1,00 dans pspwght/anweight ; pweight basé sur les statistiques de population de janv. 2022 (codebook ESS11).",
+        "Ukraine (UA) : post-stratification fixée à 1,00 ; pondération démographique basée sur janv. 2022 (codebook ESS11).",
       tooltipMissing: "Manquants / exclus",
       tooltipValid: "n valides",
       tooltipMeanAxis: "Moyenne pondérée (0–10)",
-      tooltipPctAxis: "Part (%)",
+      tooltipVarPrefix: "Variable",
 
       // Tab 2
+      lblLfsIndicator: "Indicateur",
       lblLfsGeo: "Pays / Agrégat",
       lblLfsAge: "Tranche d'âge",
       lblLfsSex: "Sexe",
-      lblLfsTotal: "Afficher Total",
+      lblLfsTotal: "Afficher total",
+      lblLfsScope: "Périmètre",
+      scopeAdults: "18 ans et plus · Total",
       optAggregates: "Agrégats régionaux",
       optCountries: "Pays (A–Z)",
-      kpiNat: "Nés dans le pays (NAT)",
-      kpiFor: "Nés à l'étranger (FOR)",
-      kpiGap: "Écart (NAT − FOR)",
+      optGroupLabor: "Marché du travail (EU-LFS)",
+      optGroupSilc: "Pauvreté et revenus (EU-SILC, 18 ans et plus)",
+      originIndicators: {
+        lfsa_ergacob: {
+          label: "Taux d'emploi (%)",
+          yAxis: "Taux d'emploi (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: (age, sex) =>
+            `Taux d'emploi annuel selon le pays de naissance (${age}, ${sex}, 1995–2025). Les lignes pointillées marquent les ruptures majeures EU-LFS (2005, 2021).`,
+        },
+        ilc_peps06n: {
+          label: "Risque de pauvreté ou d'exclusion sociale (%)",
+          yAxis: "Risque de pauvreté ou d'exclusion (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: () =>
+            "Part annuelle des adultes (18 ans et plus) en risque de pauvreté ou d'exclusion sociale selon le pays de naissance (2015–2025).",
+        },
+        ilc_li32: {
+          label: "Taux de risque de pauvreté (%)",
+          yAxis: "Taux de risque de pauvreté (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: () =>
+            "Part annuelle des adultes (18 ans et plus) sous le seuil de 60 % du revenu médian équivalent selon le pays de naissance (2015–2025).",
+        },
+        ilc_di16: {
+          label: "Revenu net équivalent médian (SPA)",
+          yAxis: "Revenu net équivalent médian (SPA)",
+          unitType: "pps",
+          unitLabel: "SPA",
+          gapUnit: "SPA",
+          sub: () =>
+            "Revenu net équivalent médian annuel en standard de pouvoir d'achat (SPA) pour les adultes (18 ans et plus) selon le pays de naissance (2010–2025).",
+        },
+        ilc_iw16: {
+          label: "Taux de pauvreté des travailleurs (%)",
+          yAxis: "Taux de pauvreté des travailleurs (%)",
+          unitType: "pct",
+          unitLabel: "%",
+          gapUnit: "pp",
+          sub: () =>
+            "Part annuelle des actifs occupés (18 ans et plus) en risque de pauvreté selon le pays de naissance (2010–2025).",
+        },
+      },
+      kpiNat: "Nés dans le pays",
+      kpiFor: "Nés à l'étranger",
+      kpiGap: "Écart (Natifs − Nés à l'étranger)",
       kpiYearMeta: (y) => `Dernière année disponible : ${y}`,
-      kpiGapMeta: (y) => `Points de pourcentage · ${y}`,
+      kpiGapMetaPct: (y) => `Points de pourcentage · ${y}`,
+      kpiGapMetaPps: (y) => `Standard de pouvoir d'achat · ${y}`,
       kpiNoData: "Aucune donnée disponible",
-      lfsChartTitle: (geo, age, sex) => `${geo} — Taux d'emploi (${age}, ${sex})`,
-      lfsChartSub:
-        "Taux d'emploi annuel (%) selon le pays de naissance, 1995–2025. Les lignes verticales pointillées marquent les ruptures majeures EU-LFS (2005, 2021).",
       keySolid: "Valeur standard",
-      keyHollow: "Valeur avec drapeau (b, d ou u — survoler pour détails)",
-      lfsChartYAxis: "Taux d'emploi (%)",
-      lfsFootnote:
-        "Drapeaux : b = rupture de série · d = définition différente · u = faible fiabilité. Survolez un point pour les valeurs et drapeaux détaillés.",
-      lfsFlagAlertPrefix: (year) => `Note qualité dernière année (${year}) : `,
-      lfsTableSummary: "Tableau annuel détaillé (NAT, FOR, EU_FOR, NON_EU_FOR, Écart)",
+      keyHollow: "Valeur signalée (b, d, e, p, u — survoler pour détails)",
+      originChartTitle: (geo, indLabel) => `${geo} — ${indLabel}`,
+      originFootnote:
+        "Notes qualité : b = rupture de série · d = définition différente · e = estimé · p = provisoire · u = faible fiabilité. Survolez un point pour les codes techniques.",
+      originFlagAlertPrefix: (year) => `Note qualité dernière année (${year}) : `,
+      originTableSummary: "Tableau annuel détaillé",
+      originTableSub: (datasetCode) =>
+        `Années les plus récentes en premier. Code source : ${datasetCode}.`,
       colYear: "Année",
-      colGap: "Écart (pp)",
-      colFlags: "Drapeaux (NAT / FOR)",
-      flagClean: "Aucun",
+      colNatShort: "Natifs",
+      colForShort: "Nés à l'étranger",
+      colEuForShort: "Nés UE",
+      colNonEuShort: "Nés hors UE",
+      colTotalShort: "Total",
+      colGapPct: "Écart (pp)",
+      colGapPps: "Écart (SPA)",
+      colNotes: "Notes qualité (Natifs / Étr.)",
+      noteClean: "Aucune",
       seriesShort: {
-        NAT: "Nés dans le pays (NAT)",
-        FOR: "Nés à l'étranger (FOR)",
-        EU_FOR: "Nés UE, autre État (EU_FOR)",
-        NON_EU_FOR: "Nés hors UE27 (NON_EU_FOR)",
-        TOTAL: "Population totale (TOTAL)",
+        NAT: "Nés dans le pays",
+        FOR: "Nés à l'étranger",
+        EU_FOR: "Nés UE (autre État)",
+        NON_EU_FOR: "Nés hors UE27",
+        TOTAL: "Population totale",
       },
       breakLabel: (y) => `Rupture (${y})`,
 
       // Tab 3
-      lblCrossX: "Axe X (Eurostat, 20–64 ans, Total)",
-      lblCrossY: "Axe Y (moyenne pondérée ESS11, 0–10)",
-      lblCrossYear: "Année Eurostat",
-      lblCrossHighlight: "Mettre en évidence",
+      lblCrossX: "Axe X (Indicateur de contexte)",
+      lblCrossY: "Axe Y (Perception publique, 0–10)",
+      lblCrossYear: "Année de référence",
+      lblCrossHighlight: "Pays sélectionné",
       optNone: "Aucun",
-      crossXOptions: {
-        TOTAL: "Taux d'emploi total (TOTAL, %)",
-        NAT: "Taux d'emploi natifs (NAT, %)",
-        FOR: "Taux d'emploi nés à l'étranger (FOR, %)",
-        GAP: "Écart d'emploi (NAT − FOR, pp)",
-        NON_EU_FOR: "Taux d'emploi nés hors UE (NON_EU_FOR, %)",
+      crossGroupMacro: "Contexte macro et social",
+      crossGroupLabor: "Marché du travail et écarts selon l'origine",
+      crossXDefs: {
+        tec00114: {
+          group: "macro",
+          label: "PIB par habitant (SPA, UE27 = 100)",
+          short: "PIB par habitant (UE27=100)",
+          axis: "PIB par habitant (SPA, UE27 = 100)",
+          unitType: "index",
+          unitLabel: "",
+          signed: false,
+          source: "tec00114",
+        },
+        tps00098: {
+          group: "macro",
+          label: "Dépenses de protection sociale (% du PIB)",
+          short: "Protection sociale (% PIB)",
+          axis: "Dépenses de protection sociale (% du PIB)",
+          unitType: "pct2",
+          unitLabel: " %",
+          signed: false,
+          source: "tps00098",
+        },
+        ilc_di12: {
+          group: "macro",
+          label: "Inégalités de revenus — Indice de Gini (0–100)",
+          short: "Indice de Gini (0–100)",
+          axis: "Indice de Gini (0–100)",
+          unitType: "gini",
+          unitLabel: "",
+          signed: false,
+          source: "ilc_di12",
+        },
+        edat_lfse_03: {
+          group: "macro",
+          label: "Diplômés du supérieur (25–64 ans, %)",
+          short: "Diplômés supérieur (%)",
+          axis: "Diplômés de l'enseignement supérieur, 25–64 ans (%)",
+          unitType: "pct",
+          unitLabel: " %",
+          signed: false,
+          source: "edat_lfse_03",
+        },
+        TOTAL: {
+          group: "labor",
+          label: "Taux d'emploi global (%)",
+          short: "Emploi global (%)",
+          axis: "Taux d'emploi global, 20–64 ans (%)",
+          unitType: "pct",
+          unitLabel: " %",
+          signed: false,
+          source: "lfsa_ergacob · TOTAL",
+        },
+        NAT: {
+          group: "labor",
+          label: "Taux d'emploi des natifs (%)",
+          short: "Emploi natifs (%)",
+          axis: "Taux d'emploi des natifs, 20–64 ans (%)",
+          unitType: "pct",
+          unitLabel: " %",
+          signed: false,
+          source: "lfsa_ergacob · NAT",
+        },
+        FOR: {
+          group: "labor",
+          label: "Taux d'emploi des nés à l'étranger (%)",
+          short: "Emploi nés à l'étranger (%)",
+          axis: "Taux d'emploi des nés à l'étranger, 20–64 ans (%)",
+          unitType: "pct",
+          unitLabel: " %",
+          signed: false,
+          source: "lfsa_ergacob · FOR",
+        },
+        GAP: {
+          group: "labor",
+          label: "Écart d'emploi, natifs − nés à l'étranger (pp)",
+          short: "Écart d'emploi (pp)",
+          axis: "Écart d'emploi, natifs − nés à l'étranger (pp)",
+          unitType: "pct",
+          unitLabel: " pp",
+          signed: true,
+          source: "lfsa_ergacob · NAT−FOR",
+        },
+        AROPE_GAP: {
+          group: "labor",
+          label: "Écart de pauvreté/exclusion, nés à l'étranger − natifs (pp)",
+          short: "Écart AROPE (pp)",
+          axis: "Écart pauvreté/exclusion, nés à l'étranger − natifs (pp)",
+          unitType: "pct",
+          unitLabel: " pp",
+          signed: true,
+          source: "ilc_peps06n · FOR−NAT",
+        },
+        INC_GAP: {
+          group: "labor",
+          label: "Écart de revenu médian, natifs − nés à l'étranger (SPA)",
+          short: "Écart de revenu (SPA)",
+          axis: "Écart de revenu médian, natifs − nés à l'étranger (SPA)",
+          unitType: "pps",
+          unitLabel: " SPA",
+          signed: true,
+          source: "ilc_di16 · NAT−FOR",
+        },
       },
-      kpiCrossN: "Pays appariés (N)",
+      kpiCrossN: "Pays comparés (N)",
       kpiCrossNMeta: (tot) => `Pays souverains sur ${tot} pays ESS11`,
       kpiCrossR: "r de Pearson",
       kpiCrossRMeta: (yr) => `Corrélation linéaire · ${yr}`,
@@ -336,59 +668,68 @@
       kpiCrossInsufficient: "Échantillon insuffisant",
       crossChartTitle: (yName, xName) => `${yName} vs ${xName}`,
       crossChartSub: (yr) =>
-        `Nuage de points par pays croisant ESS vague 11 (terrain 2023–2024, anweight) et Eurostat lfsa_ergacob (${yr}, 20–64 ans, Total). Agrégats EU27 et EA21 exclus.`,
-      crossChartNote: "Ligne pointillée = droite de régression MCO",
+        `Comparaison par pays entre ESS vague 11 (terrain 2023–2024) et Eurostat (${yr}). Agrégats UE27 et zone euro exclus.`,
+      crossYearFallback: (reqYr, effYr) =>
+        `Note : ${effYr} est la dernière année disponible pour les dépenses de protection sociale (données ${reqYr} non publiées) ; affichage des valeurs ${effYr}.`,
       crossKeySolid: "Pays standard",
-      crossKeyHollow: "Valeur Eurostat avec drapeau (b, d, u)",
-      crossKeyHighlight: "Pays mis en évidence",
+      crossKeyHollow: "Valeur signalée (b, d, e, p, u)",
+      crossKeyHighlight: "Pays sélectionné",
       crossKeyOls: "Droite de régression MCO",
-      crossOlsLabel: (slope, intercept) =>
-        `Droite MCO (y = ${slope}x ${intercept})`,
       crossEcoCallout:
         "Corrélation écologique agrégée par pays uniquement — n'implique pas de causalité au niveau individuel.",
       crossExcludedPrefix: (yr) =>
         `Pays ESS11 exclus (${yr}, absents d'Eurostat ou donnée manquante) : `,
       crossExcludedNone: "Aucun pays ESS11 exclu pour cette sélection.",
-      crossTableTitle: "Données des pays appariés",
-      crossTableSub: (yr) =>
-        `Cliquez sur les en-têtes pour trier. Année Eurostat : ${yr} (20–64 ans, Total). ESS11 pondéré avec anweight.`,
-      crossColX: (code) =>
-        code === "GAP" ? "Écart NAT−FOR (pp)" : `Eurostat ${code} (%)`,
-      crossColY: (key) => `ESS11 ${key} (0–10)`,
+      crossTableTitle: "Données des pays comparés",
+      crossTableSub: (yr, xSrc, yKey) =>
+        `Cliquez sur les en-têtes pour trier. Année de référence : ${yr}. Codes : ${xSrc} / ESS11 ${yKey}.`,
       crossFieldwork: "Terrain ESS",
-      crossTooltipMissing: "Exclus",
+      crossSourceLabel: "Code",
 
       // Methodology
       methSummary: "Méthodologie, sources et limites",
       methEssTitle: "Enquête sociale européenne (ESS11)",
-      methLfsTitle: "Enquête Forces de travail (Eurostat)",
-      methRepTitle: "Neutralité et reproductibilité",
+      methOriginTitle: "Jeux emploi et EU-SILC par origine",
+      methMacroTitle: "Jeux de contexte macroéconomique",
+      methRepTitle: "Neutralité, notes qualité et reproductibilité",
       methEssHtml: (meta) => {
         const s = meta.sources.ess11;
         return `
-          <p><strong>Jeu de données :</strong> <code>${s.dataset}</code> (vague ${s.round}, édition ${s.edition}, prod. ${s.proddate}). DOI : <a href="https://doi.org/${s.doi}" target="_blank" rel="noopener noreferrer">${s.doi}</a>. Terrain : ${s.fieldwork[0]} au ${s.fieldwork[1]}.</p>
-          <p><strong>Pondération :</strong> Toutes les estimations par pays et la référence européenne utilisent <code>anweight</code> (<code>pspwght × pweight</code>). La référence est donc pondérée par la population des 30 pays participants.</p>
-          <p><strong>Valeurs manquantes :</strong> Filtrage numérique strict sur <code>0–10</code> (exclut <code>77</code>, <code>88</code>, <code>99</code>) et <code>1–4</code> pour <code>hincfel</code> (exclut <code>7</code>, <code>8</code>, <code>9</code>). <em>% Élevé</em> correspond aux réponses <code>7–10</code>.</p>
-          <p><strong>Réserve Ukraine (UA) :</strong> L'ajustement de post-stratification dans <code>pspwght</code>/<code>anweight</code> est fixé à 1,00 ; <code>pweight</code> repose sur la population de janvier 2022.</p>
+          <p><strong>Jeu :</strong> <code>${s.dataset}</code> (vague ${s.round}, édition ${s.edition}, prod. ${s.proddate}). DOI : <a href="https://doi.org/${s.doi}" target="_blank" rel="noopener noreferrer">${s.doi}</a>. Terrain : ${s.fieldwork[0]} au ${s.fieldwork[1]}.</p>
+          <p><strong>Pondération et manquants :</strong> Estimations calculées avec <code>anweight</code> (<code>pspwght × pweight</code>). Filtrage strict sur <code>0–10</code> (exclut <code>77</code>, <code>88</code>, <code>99</code>) et <code>1–4</code> pour <code>hincfel</code> (exclut <code>7</code>, <code>8</code>, <code>9</code>). <em>% Élevé</em> = part pondérée répondant <code>7–10</code>.</p>
+          <p><strong>Réserve Ukraine (UA) :</strong> Post-stratification fixée à 1,00 ; poids démographique basé sur janvier 2022.</p>
         `;
       },
-      methLfsHtml: (meta) => {
-        const s = meta.sources.lfs;
+      methOriginHtml: (meta) => {
+        const l = meta.sources.lfs;
+        const si = meta.sources.silc_origin.indicators;
         return `
-          <p><strong>Jeu de données :</strong> <code>${s.dataflow}</code> (annuel, %, ${s.years[0]}–${s.years[1]}). Dernière mise à jour : ${s.last_update}. ${s.geo_count} zones mappées en ISO2 plus <code>EU27</code> et <code>EA21</code>.</p>
-          <p><strong>Drapeaux qualité :</strong></p>
+          <p><strong>Emploi (EU-LFS) :</strong> <code>${l.dataflow}</code> (${l.years[0]}–${l.years[1]}, màj ${l.last_update}). Ruptures majeures EU-LFS en <strong>2005</strong> et <strong>2021</strong>.</p>
+          <p><strong>Pauvreté et revenus (EU-SILC, 18 ans+, Total) :</strong> <code>ilc_peps06n</code> (${si.ilc_peps06n.years[0]}–${si.ilc_peps06n.years[1]}), <code>ilc_li32</code> (${si.ilc_li32.years[0]}–${si.ilc_li32.years[1]}), <code>ilc_di16</code> en SPA (${si.ilc_di16.years[0]}–${si.ilc_di16.years[1]}) et <code>ilc_iw16</code> (${si.ilc_iw16.years[0]}–${si.ilc_iw16.years[1]}). Définitions UE27-2020 uniquement (<code>NAT</code>, <code>FOR</code>, <code>EU_FOR</code>, <code>NON_EU_FOR</code>) ; aucune ligne <code>TOTAL</code> n'existe dans ces quatre tables.</p>
+        `;
+      },
+      methMacroHtml: (meta) => {
+        const mi = meta.sources.macro.indicators;
+        return `
           <ul>
-            <li><span class="badge badge-flag-b">b</span> Rupture de série (révisions majeures LFS en <strong>2005</strong> et <strong>2021</strong>).</li>
-            <li><span class="badge badge-flag-d">d</span> Définition différente du concept standard EU-LFS.</li>
-            <li><span class="badge badge-flag-u">u</span> Faible fiabilité (taille d'échantillon réduite).</li>
+            <li><code>tec00114</code> — PIB par habitant en SPA, UE27 = 100 (${mi.tec00114.years[0]}–${mi.tec00114.years[1]}).</li>
+            <li><code>tps00098</code> — Dépenses de protection sociale, % du PIB (${mi.tps00098.years[0]}–${mi.tps00098.years[1]}).</li>
+            <li><code>ilc_di12</code> — Coefficient de Gini du revenu disponible, 0–100 (${mi.ilc_di12.years[0]}–${mi.ilc_di12.years[1]}).</li>
+            <li><code>edat_lfse_03</code> — Diplômés du supérieur, 25–64 ans, CITE 5–8 (${mi.edat_lfse_03.years[0]}–${mi.edat_lfse_03.years[1]}).</li>
           </ul>
-          <p style="margin-top:0.5rem;"><strong>Périmètre :</strong> Exclut <em>Sans réponse</em> et la catégorie redondante <em>EU27 (tous)</em> afin de privilégier la comparaison natifs / nés à l'étranger.</p>
+          <p style="margin-top:0.5rem;"><strong>Note de périmètre fiscal :</strong> Les dépenses nationales de protection sociale (<code>tps00098</code>) sont un agrégat macroéconomique par pays et ne mesurent <strong>pas</strong> les contributions fiscales nettes individuelles ou par groupe d'origine.</p>
         `;
       },
       methRepHtml: () => `
-        <p>Ce tableau de bord présente uniquement des <strong>agrégats institutionnels par pays</strong> — aucune donnée individuelle, aucune cartographie infranationale et aucun score prescriptif.</p>
-        <p>Les JSON traités sont produits de façon reproductible via <code>scripts/build_data.py</code> (bibliothèque standard Python) et documentés par des requêtes DuckDB/PostgreSQL dans <code>sql/</code>.</p>
-        <p>Aucun suivi utilisateur, cookie ou serveur applicatif requis.</p>
+        <p><strong>Notes qualité Eurostat :</strong>
+          <span class="badge badge-flag-b">b</span> Rupture de série &nbsp;
+          <span class="badge badge-flag-d">d</span> Définition différente &nbsp;
+          <span class="badge badge-flag-e">e</span> Estimé &nbsp;
+          <span class="badge badge-flag-p">p</span> Provisoire &nbsp;
+          <span class="badge badge-flag-u">u</span> Faible fiabilité
+        </p>
+        <p>Agrégats institutionnels par pays uniquement — aucune donnée individuelle, aucune carte infranationale, aucun score et aucun suivi utilisateur. Les corrélations de l'onglet 3 sont écologiques et n'impliquent pas de causalité individuelle.</p>
+        <p>ETL reproductible : <code>scripts/build_data.py</code> (stdlib Python). Requêtes miroirs : <code>sql/01_ess11_country_summary.sql</code>, <code>sql/02_lfsa_ergacob_summary.sql</code>, <code>sql/03_eurostat_macro_and_silc.sql</code>.</p>
       `,
       footerMeta: (date) =>
         `Pouls Européen · Application statique · Données générées le ${date} · Poids total < 1 Mo`,
@@ -399,14 +740,15 @@
     lang: "en",
     activeTab: "ess",
     essIndicator: "trstprl",
-    essMetric: "mean", // "mean" | "pct_high"
+    essMetric: "mean",
     essSort: { col: "value", dir: "desc" },
+    originIndicator: "lfsa_ergacob",
     lfsGeo: "FR",
     lfsAge: "Y20-64",
     lfsSex: "T",
     lfsShowTotal: false,
     lfsHiddenSeries: new Set(),
-    crossX: "TOTAL",
+    crossX: "tec00114",
     crossY: "stfeco",
     crossYear: 2024,
     crossHighlight: "FR",
@@ -415,6 +757,8 @@
       meta: null,
       ess: null,
       lfs: null,
+      macro: null,
+      silc: null,
     },
     charts: {
       ess: null,
@@ -435,13 +779,16 @@
       "txt-tab-ess",
       "txt-tab-lfs",
       "txt-tab-cross",
+      "btn-export-png",
+      "btn-export-pdf",
+      "btn-export-csv",
       "tab-ess",
       "tab-lfs",
       "tab-cross",
       "panel-ess",
       "panel-lfs",
       "panel-cross",
-      // ESS
+      // Tab 1
       "lbl-ess-indicator",
       "lbl-ess-metric",
       "ess-indicator",
@@ -469,11 +816,19 @@
       "ess-table-subtitle",
       "ess-table-head",
       "ess-table-body",
-      // LFS
+      // Tab 2
+      "lbl-lfs-indicator",
+      "lfs-indicator",
       "lbl-lfs-geo",
       "lbl-lfs-age",
       "lbl-lfs-sex",
       "lbl-lfs-total",
+      "lbl-lfs-scope",
+      "txt-lfs-scope",
+      "lfs-age-group",
+      "lfs-sex-group",
+      "lfs-total-group",
+      "lfs-scope-group",
       "lfs-geo",
       "lfs-age",
       "lfs-sex",
@@ -499,9 +854,10 @@
       "lfs-chart",
       "lfs-chart-footnote",
       "lfs-table-summary",
+      "lfs-table-subtitle",
       "lfs-table-head",
       "lfs-table-body",
-      // Cross (Tab 3)
+      // Tab 3
       "lbl-cross-x",
       "lbl-cross-y",
       "lbl-cross-year",
@@ -510,6 +866,7 @@
       "cross-y",
       "cross-year",
       "cross-highlight",
+      "cross-year-notice",
       "kpi-cross-n-lbl",
       "kpi-cross-n-val",
       "kpi-cross-n-meta",
@@ -546,27 +903,56 @@
     return I18N[state.lang];
   }
 
+  function locale() {
+    return state.lang === "fr" ? "fr-FR" : "en-US";
+  }
+
   function fmtNum(val, decimals = 1) {
     if (val === null || val === undefined || Number.isNaN(val)) return "—";
-    const locale = state.lang === "fr" ? "fr-FR" : "en-US";
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(locale(), {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(val);
   }
 
+  function fmtAxisTick(val, maxDec = 1) {
+    if (val === null || val === undefined || Number.isNaN(val)) return "";
+    return new Intl.NumberFormat(locale(), {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: maxDec,
+    }).format(val);
+  }
+
   function fmtInt(val) {
     if (val === null || val === undefined || Number.isNaN(val)) return "—";
-    const locale = state.lang === "fr" ? "fr-FR" : "en-US";
-    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(val);
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(val);
   }
 
   function fmtDelta(val, decimals = 2, suffix = "") {
     if (val === null || val === undefined || Number.isNaN(val)) return "—";
-    const absStr = fmtNum(Math.abs(val), decimals);
     if (Math.abs(val) < 1e-9) return `0${suffix}`;
+    const absStr = decimals === 0 ? fmtInt(Math.abs(val)) : fmtNum(Math.abs(val), decimals);
     const sign = val > 0 ? "+" : "−";
     return `${sign}${absStr}${suffix}`;
+  }
+
+  function fmtUnitVal(val, unitType, unitLabel = "", signed = false) {
+    if (val === null || val === undefined || Number.isNaN(val)) return "—";
+    const pctSpace = state.lang === "fr" && unitLabel === "%" ? " %" : unitLabel;
+    if (unitType === "pps") {
+      const spUnit = state.lang === "fr" ? " SPA" : " PPS";
+      return signed ? fmtDelta(val, 0, spUnit) : `${fmtInt(val)}${spUnit}`;
+    }
+    if (unitType === "pct2") {
+      return signed ? fmtDelta(val, 2, pctSpace) : `${fmtNum(val, 2)}${pctSpace}`;
+    }
+    if (unitType === "index") {
+      return signed ? fmtDelta(val, 0, pctSpace) : `${fmtInt(Math.round(val))}${pctSpace}`;
+    }
+    if (unitType === "gini") {
+      return signed ? fmtDelta(val, 1, pctSpace) : `${fmtNum(val, 1)}${pctSpace}`;
+    }
+    return signed ? fmtDelta(val, 1, pctSpace) : `${fmtNum(val, 1)}${pctSpace}`;
   }
 
   function countryName(code) {
@@ -580,14 +966,14 @@
   }
 
   function flagLabel(ch) {
-    const flags = state.data.meta.sources.lfs.flags;
+    const flags = state.data.meta.eurostat_flags || state.data.meta.sources.lfs.flags;
     if (!flags[ch]) return ch;
     return flags[ch][state.lang] || flags[ch].en || ch;
   }
 
   function decodeFlagString(flagStr) {
     if (!flagStr) return [];
-    return flagStr.split("").filter((ch) => ch === "b" || ch === "d" || ch === "u");
+    return flagStr.split("").filter((ch) => VALID_FLAGS.has(ch));
   }
 
   function escapeHtml(str) {
@@ -640,7 +1026,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Pill label positioned above top line inside chart padding
       const label = opts.label || "";
       ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       const textWidth = ctx.measureText(label).width;
@@ -674,7 +1059,9 @@
   const lfsBreakPlugin = {
     id: "lfsBreakLines",
     beforeDatasetsDraw(chart, args, opts) {
-      if (!opts || !Array.isArray(opts.breakYears) || !opts.years) return;
+      if (!opts || !Array.isArray(opts.breakYears) || !opts.years || !opts.breakYears.length) {
+        return;
+      }
       const { ctx, chartArea, scales } = chart;
       const xScale = scales.x;
       if (!xScale || !chartArea) return;
@@ -696,7 +1083,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Draw pill cleanly INSIDE top of plot area so it never overlaps legend
         const label = opts.labelFn ? opts.labelFn(yr) : `b: ${yr}`;
         const tw = ctx.measureText(label).width;
         const padX = 5;
@@ -741,7 +1127,6 @@
       const overlaps = (a, b) =>
         !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
-      // Place highlighted country first so it wins label space
       const order = opts.points
         .map((p, idx) => ({ p, idx }))
         .sort((a, b) =>
@@ -760,14 +1145,14 @@
         const pad = isHi ? 9 : 7;
 
         const candidates = [
-          { x: el.x + pad, y: el.y - th - 1 },      // top-right
-          { x: el.x + pad, y: el.y - th / 2 },      // right
-          { x: el.x + pad, y: el.y + 3 },           // bottom-right
-          { x: el.x - tw - pad, y: el.y - th - 1 }, // top-left
-          { x: el.x - tw - pad, y: el.y - th / 2 }, // left
-          { x: el.x - tw - pad, y: el.y + 3 },      // bottom-left
-          { x: el.x - tw / 2, y: el.y - th - pad }, // top
-          { x: el.x - tw / 2, y: el.y + pad },      // bottom
+          { x: el.x + pad, y: el.y - th - 1 },
+          { x: el.x + pad, y: el.y - th / 2 },
+          { x: el.x + pad, y: el.y + 3 },
+          { x: el.x - tw - pad, y: el.y - th - 1 },
+          { x: el.x - tw - pad, y: el.y - th / 2 },
+          { x: el.x - tw - pad, y: el.y + 3 },
+          { x: el.x - tw / 2, y: el.y - th - pad },
+          { x: el.x - tw / 2, y: el.y + pad },
         ];
 
         let chosen = null;
@@ -806,7 +1191,6 @@
 
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        // Crisp halo for readability over grid or trendline
         ctx.lineWidth = 3;
         ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
         ctx.strokeText(p.code, chosen.x, chosen.y);
@@ -818,10 +1202,9 @@
   };
 
   // =========================================================================
-  // Controls & Static Translation Updates
+  // Controls & Translation Updates
   // =========================================================================
   function populateEssIndicatorSelect() {
-    const prev = state.essIndicator;
     const tr = t();
     const groupsOrder = [
       { id: "trust", items: [] },
@@ -840,45 +1223,59 @@
       }
     }
 
-    const html = groupsOrder
+    els["ess-indicator"].innerHTML = groupsOrder
       .filter((g) => g.items.length > 0)
       .map((g) => {
         const opts = g.items
           .map(
             (ind) =>
-              `<option value="${escapeHtml(ind.key)}">${escapeHtml(
-                ind[state.lang]
-              )} (${escapeHtml(ind.key)})</option>`
+              `<option value="${escapeHtml(ind.key)}">${escapeHtml(ind[state.lang])}</option>`
           )
           .join("");
         return `<optgroup label="${escapeHtml(tr.groups[g.id])}">${opts}</optgroup>`;
       })
       .join("");
+    els["ess-indicator"].value = state.essIndicator;
+  }
 
-    els["ess-indicator"].innerHTML = html;
-    els["ess-indicator"].value = prev;
+  function populateOriginIndicatorSelect() {
+    const tr = t();
+    const defs = tr.originIndicators;
+    els["lfs-indicator"].innerHTML =
+      `<optgroup label="${escapeHtml(tr.optGroupLabor)}">` +
+      `<option value="lfsa_ergacob">${escapeHtml(defs.lfsa_ergacob.label)}</option>` +
+      `</optgroup><optgroup label="${escapeHtml(tr.optGroupSilc)}">` +
+      ["ilc_peps06n", "ilc_li32", "ilc_di16", "ilc_iw16"]
+        .map((k) => `<option value="${k}">${escapeHtml(defs[k].label)}</option>`)
+        .join("") +
+      `</optgroup>`;
+    els["lfs-indicator"].value = state.originIndicator;
   }
 
   function populateLfsSelects() {
     const tr = t();
-    const prevGeo = state.lfsGeo;
+    const isLabor = state.originIndicator === "lfsa_ergacob";
+    const geoFlag = isLabor ? "in_lfs" : "in_silc";
     const countries = state.data.meta.countries;
 
     const aggregates = [];
     const nationCodes = [];
     for (const [code, info] of Object.entries(countries)) {
-      if (!info.in_lfs) continue;
+      if (!info[geoFlag]) continue;
       if (info.is_aggregate) {
         aggregates.push(code);
       } else {
         nationCodes.push(code);
       }
     }
-    // Keep EU27 first, then EA21
     aggregates.sort((a, b) => (a === "EU27" ? -1 : b === "EU27" ? 1 : a.localeCompare(b)));
     nationCodes.sort((a, b) =>
       countryName(a).localeCompare(countryName(b), state.lang)
     );
+
+    if (!aggregates.includes(state.lfsGeo) && !nationCodes.includes(state.lfsGeo)) {
+      state.lfsGeo = nationCodes.includes("FR") ? "FR" : nationCodes[0] || aggregates[0];
+    }
 
     els["lfs-geo"].innerHTML =
       `<optgroup label="${escapeHtml(tr.optAggregates)}">` +
@@ -892,11 +1289,11 @@
       nationCodes
         .map(
           (code) =>
-            `<option value="${code}">${escapeHtml(countryName(code))} (${code})</option>`
+            `<option value="${code}">${escapeHtml(countryName(code))}</option>`
         )
         .join("") +
       `</optgroup>`;
-    els["lfs-geo"].value = prevGeo;
+    els["lfs-geo"].value = state.lfsGeo;
 
     const dims = state.data.meta.sources.lfs.dimensions;
     els["lfs-age"].innerHTML = state.data.lfs.ages
@@ -916,91 +1313,23 @@
     els["lfs-sex"].value = state.lfsSex;
   }
 
-  function applyTranslations() {
-    const tr = t();
-    document.documentElement.lang = state.lang;
-    document.title = tr.pageTitle;
-
-    els["txt-kicker"].textContent = tr.kicker;
-    els["txt-title"].textContent = tr.title;
-    els["txt-subtitle"].textContent = tr.subtitle;
-    els["txt-tab-ess"].textContent = tr.tabEss;
-    els["txt-tab-lfs"].textContent = tr.tabLfs;
-    els["txt-tab-cross"].textContent = tr.tabCross;
-
-    // Tab 1 static labels
-    els["lbl-ess-indicator"].textContent = tr.lblEssIndicator;
-    els["lbl-ess-metric"].textContent = tr.lblEssMetric;
-    els["btn-metric-mean"].textContent = tr.metricMean;
-    els["btn-metric-high"].textContent = tr.metricHigh;
-    els["ess-table-summary"].textContent = tr.essTableTitle;
-    els["ess-table-subtitle"].textContent = tr.essTableSub;
-
-    // Tab 2 static labels
-    els["lbl-lfs-geo"].textContent = tr.lblLfsGeo;
-    els["lbl-lfs-age"].textContent = tr.lblLfsAge;
-    els["lbl-lfs-sex"].textContent = tr.lblLfsSex;
-    els["lbl-lfs-total"].textContent = tr.lblLfsTotal;
-    els["kpi-lfs-nat-lbl"].textContent = tr.kpiNat;
-    els["kpi-lfs-for-lbl"].textContent = tr.kpiFor;
-    els["kpi-lfs-gap-lbl"].textContent = tr.kpiGap;
-    els["txt-key-solid"].textContent = tr.keySolid;
-    els["txt-key-hollow"].textContent = tr.keyHollow;
-    els["lfs-chart-footnote"].textContent = tr.lfsFootnote;
-    els["lfs-table-summary"].textContent = tr.lfsTableSummary;
-
-    // Tab 3 static labels
-    els["lbl-cross-x"].textContent = tr.lblCrossX;
-    els["lbl-cross-y"].textContent = tr.lblCrossY;
-    els["lbl-cross-year"].textContent = tr.lblCrossYear;
-    els["lbl-cross-highlight"].textContent = tr.lblCrossHighlight;
-    els["kpi-cross-n-lbl"].textContent = tr.kpiCrossN;
-    els["kpi-cross-r-lbl"].textContent = tr.kpiCrossR;
-    els["kpi-cross-r2-lbl"].textContent = tr.kpiCrossR2;
-    els["cross-eco-callout"].textContent = tr.crossEcoCallout;
-    els["cross-table-summary"].textContent = tr.crossTableTitle;
-    els["txt-cross-key-solid"].textContent = tr.crossKeySolid;
-    els["txt-cross-key-hollow"].textContent = tr.crossKeyHollow;
-    els["txt-cross-key-highlight"].textContent = tr.crossKeyHighlight;
-    els["txt-cross-key-ols"].textContent = tr.crossKeyOls;
-
-    // Methodology
-    els["meth-summary"].textContent = tr.methSummary;
-    els["meth-content"].innerHTML = `
-      <div class="meth-block">
-        <h3>${escapeHtml(tr.methEssTitle)}</h3>
-        ${tr.methEssHtml(state.data.meta)}
-      </div>
-      <div class="meth-block">
-        <h3>${escapeHtml(tr.methLfsTitle)}</h3>
-        ${tr.methLfsHtml(state.data.meta)}
-      </div>
-      <div class="meth-block">
-        <h3>${escapeHtml(tr.methRepTitle)}</h3>
-        ${tr.methRepHtml()}
-      </div>
-    `;
-    els["footer-meta"].textContent = tr.footerMeta(state.data.meta.generated_at);
-
-    populateEssIndicatorSelect();
-    populateLfsSelects();
-    populateCrossSelects();
-  }
-
   function populateCrossSelects() {
     const tr = t();
+    const macroKeys = ["tec00114", "tps00098", "ilc_di12", "edat_lfse_03"];
+    const laborKeys = ["TOTAL", "NAT", "FOR", "GAP", "AROPE_GAP", "INC_GAP"];
 
-    // X-axis selector
-    const xKeys = ["TOTAL", "NAT", "FOR", "GAP", "NON_EU_FOR"];
-    els["cross-x"].innerHTML = xKeys
-      .map(
-        (k) =>
-          `<option value="${k}">${escapeHtml(tr.crossXOptions[k])}</option>`
-      )
-      .join("");
+    els["cross-x"].innerHTML =
+      `<optgroup label="${escapeHtml(tr.crossGroupMacro)}">` +
+      macroKeys
+        .map((k) => `<option value="${k}">${escapeHtml(tr.crossXDefs[k].label)}</option>`)
+        .join("") +
+      `</optgroup><optgroup label="${escapeHtml(tr.crossGroupLabor)}">` +
+      laborKeys
+        .map((k) => `<option value="${k}">${escapeHtml(tr.crossXDefs[k].label)}</option>`)
+        .join("") +
+      `</optgroup>`;
     els["cross-x"].value = state.crossX;
 
-    // Y-axis selector (0-10 ESS indicators only, exclude hincfel)
     const groupsOrder = [
       { id: "trust", items: [] },
       { id: "economy_governance", items: [] },
@@ -1018,9 +1347,7 @@
         const opts = g.items
           .map(
             (ind) =>
-              `<option value="${escapeHtml(ind.key)}">${escapeHtml(
-                ind[state.lang]
-              )} (${escapeHtml(ind.key)})</option>`
+              `<option value="${escapeHtml(ind.key)}">${escapeHtml(ind[state.lang])}</option>`
           )
           .join("");
         return `<optgroup label="${escapeHtml(tr.groups[g.id])}">${opts}</optgroup>`;
@@ -1028,7 +1355,6 @@
       .join("");
     els["cross-y"].value = state.crossY;
 
-    // Reference year selector
     const refYears = [2023, 2024, 2025].filter((y) =>
       state.data.lfs.years.includes(y)
     );
@@ -1037,7 +1363,6 @@
       .join("");
     els["cross-year"].value = String(state.crossYear);
 
-    // Highlight country options populated dynamically in renderCrossTab
     updateCrossHighlightOptions([]);
   }
 
@@ -1047,20 +1372,103 @@
     const sorted = [...matchedPoints].sort((a, b) =>
       a.name.localeCompare(b.name, state.lang)
     );
-    const opts = [`<option value="">${escapeHtml(tr.optNone)}</option>`].concat(
-      sorted.map(
-        (p) =>
-          `<option value="${p.code}">${escapeHtml(p.name)} (${p.code})</option>`
+    els["cross-highlight"].innerHTML = [
+      `<option value="">${escapeHtml(tr.optNone)}</option>`,
+    ]
+      .concat(
+        sorted.map(
+          (p) =>
+            `<option value="${p.code}">${escapeHtml(p.name)} (${p.code})</option>`
+        )
       )
-    );
-    els["cross-highlight"].innerHTML = opts.join("");
-    if (prev && sorted.some((p) => p.code === prev)) {
-      els["cross-highlight"].value = prev;
-    } else if (prev === "") {
-      els["cross-highlight"].value = "";
-    } else {
-      els["cross-highlight"].value = "";
-    }
+      .join("");
+    els["cross-highlight"].value =
+      prev && sorted.some((p) => p.code === prev) ? prev : "";
+  }
+
+  function applyTranslations() {
+    const tr = t();
+    document.documentElement.lang = state.lang;
+    document.title = tr.pageTitle;
+
+    els["txt-kicker"].textContent = tr.kicker;
+    els["txt-title"].textContent = tr.title;
+    els["txt-subtitle"].textContent = tr.subtitle;
+    els["txt-tab-ess"].textContent = tr.tabEss;
+    els["txt-tab-lfs"].textContent = tr.tabLfs;
+    els["txt-tab-cross"].textContent = tr.tabCross;
+    els["btn-export-png"].textContent = tr.exportPng;
+    els["btn-export-png"].title = tr.exportPngTitle;
+    els["btn-export-pdf"].textContent = tr.exportPdf;
+    els["btn-export-pdf"].title = tr.exportPdfTitle;
+    els["btn-export-csv"].textContent = tr.exportCsv;
+    els["btn-export-csv"].title = tr.exportCsvTitle;
+
+    // Tab 1
+    els["lbl-ess-indicator"].textContent = tr.lblEssIndicator;
+    els["lbl-ess-metric"].textContent = tr.lblEssMetric;
+    els["btn-metric-mean"].textContent = tr.metricMean;
+    els["btn-metric-high"].textContent = tr.metricHigh;
+    els["ess-table-summary"].textContent = tr.essTableTitle;
+    els["ess-table-subtitle"].textContent = tr.essTableSub;
+
+    // Tab 2
+    els["lbl-lfs-indicator"].textContent = tr.lblLfsIndicator;
+    els["lbl-lfs-geo"].textContent = tr.lblLfsGeo;
+    els["lbl-lfs-age"].textContent = tr.lblLfsAge;
+    els["lbl-lfs-sex"].textContent = tr.lblLfsSex;
+    els["lbl-lfs-total"].textContent = tr.lblLfsTotal;
+    els["lbl-lfs-scope"].textContent = tr.lblLfsScope;
+    els["txt-lfs-scope"].textContent = tr.scopeAdults;
+    els["kpi-lfs-nat-lbl"].textContent = tr.kpiNat;
+    els["kpi-lfs-for-lbl"].textContent = tr.kpiFor;
+    els["kpi-lfs-gap-lbl"].textContent = tr.kpiGap;
+    els["txt-key-solid"].textContent = tr.keySolid;
+    els["txt-key-hollow"].textContent = tr.keyHollow;
+    els["lfs-chart-footnote"].textContent = tr.originFootnote;
+    els["lfs-table-summary"].textContent = tr.originTableSummary;
+
+    // Tab 3
+    els["lbl-cross-x"].textContent = tr.lblCrossX;
+    els["lbl-cross-y"].textContent = tr.lblCrossY;
+    els["lbl-cross-year"].textContent = tr.lblCrossYear;
+    els["lbl-cross-highlight"].textContent = tr.lblCrossHighlight;
+    els["kpi-cross-n-lbl"].textContent = tr.kpiCrossN;
+    els["kpi-cross-r-lbl"].textContent = tr.kpiCrossR;
+    els["kpi-cross-r2-lbl"].textContent = tr.kpiCrossR2;
+    els["cross-eco-callout"].textContent = tr.crossEcoCallout;
+    els["cross-table-summary"].textContent = tr.crossTableTitle;
+    els["txt-cross-key-solid"].textContent = tr.crossKeySolid;
+    els["txt-cross-key-hollow"].textContent = tr.crossKeyHollow;
+    els["txt-cross-key-highlight"].textContent = tr.crossKeyHighlight;
+    els["txt-cross-key-ols"].textContent = tr.crossKeyOls;
+
+    // Methodology (4 clean blocks in 2x2 grid)
+    els["meth-summary"].textContent = tr.methSummary;
+    els["meth-content"].innerHTML = `
+      <div class="meth-block">
+        <h3>${escapeHtml(tr.methEssTitle)}</h3>
+        ${tr.methEssHtml(state.data.meta)}
+      </div>
+      <div class="meth-block">
+        <h3>${escapeHtml(tr.methOriginTitle)}</h3>
+        ${tr.methOriginHtml(state.data.meta)}
+      </div>
+      <div class="meth-block">
+        <h3>${escapeHtml(tr.methMacroTitle)}</h3>
+        ${tr.methMacroHtml(state.data.meta)}
+      </div>
+      <div class="meth-block">
+        <h3>${escapeHtml(tr.methRepTitle)}</h3>
+        ${tr.methRepHtml()}
+      </div>
+    `;
+    els["footer-meta"].textContent = tr.footerMeta(state.data.meta.generated_at);
+
+    populateEssIndicatorSelect();
+    populateOriginIndicatorSelect();
+    populateLfsSelects();
+    populateCrossSelects();
   }
 
   // =========================================================================
@@ -1083,10 +1491,10 @@
 
   function renderEssScale(ind) {
     const tr = t();
-    const metric = state.essMetric; // "mean" | "pct_high"
+    const metric = state.essMetric;
     const isHigh = metric === "pct_high";
     const decimals = isHigh ? 1 : 2;
-    const suffix = isHigh ? "%" : "";
+    const suffix = isHigh ? (state.lang === "fr" ? " %" : "%") : "";
 
     const pooledItem = state.data.ess.pooled.means[ind.key];
     const pooledVal = pooledItem[metric];
@@ -1101,12 +1509,9 @@
         delta: val !== null && pooledVal !== null ? val - pooledVal : null,
         n_valid: m.n_valid,
         n_missing: m.n_missing,
-        mean: m.mean,
-        pct_high: m.pct_high,
       };
     });
 
-    // Ranked descending for chart and rank number
     const ranked = [...rows].sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
     ranked.forEach((r, i) => {
       r.rank = i + 1;
@@ -1115,7 +1520,6 @@
     const highest = ranked[0];
     const lowest = ranked[ranked.length - 1];
 
-    // KPIs
     els["kpi-ess-pooled-lbl"].textContent = tr.kpiPooled;
     els["kpi-ess-pooled-val"].textContent = `${fmtNum(pooledVal, decimals)}${suffix}`;
     els["kpi-ess-pooled-meta"].textContent = tr.kpiPooledMeta;
@@ -1135,23 +1539,14 @@
       rows.length
     );
 
-    // Chart header
     els["ess-chart-title"].textContent = ind[state.lang];
     els["ess-chart-subtitle"].textContent = isHigh
       ? tr.essChartSubHigh
       : tr.essChartSubMean;
     els["ess-chart-note"].textContent = tr.essChartNote;
 
-    // Build Chart.js horizontal bar chart
-    if (state.charts.ess) {
-      state.charts.ess.destroy();
-    }
+    if (state.charts.ess) state.charts.ess.destroy();
 
-    const labels = ranked.map((r) => `${r.name}${r.code === "UA" ? "*" : ""}`);
-    const values = ranked.map((r) => r.value);
-    const barColors = ranked.map((r) =>
-      r.value >= pooledVal ? PALETTE.navy : PALETTE.slate
-    );
     const maxAxis = isHigh
       ? Math.min(100, Math.max(80, Math.ceil((highest.value + 6) / 10) * 10))
       : 10;
@@ -1159,12 +1554,14 @@
     state.charts.ess = new Chart(els["ess-chart"].getContext("2d"), {
       type: "bar",
       data: {
-        labels,
+        labels: ranked.map((r) => `${r.name}${r.code === "UA" ? "*" : ""}`),
         datasets: [
           {
             label: isHigh ? tr.metricHigh : tr.metricMean,
-            data: values,
-            backgroundColor: barColors,
+            data: ranked.map((r) => r.value),
+            backgroundColor: ranked.map((r) =>
+              r.value >= pooledVal ? PALETTE.navy : PALETTE.slate
+            ),
             hoverBackgroundColor: PALETTE.teal,
             borderRadius: 2,
             barThickness: 16,
@@ -1175,9 +1572,7 @@
         indexAxis: "y",
         responsive: true,
         maintainAspectRatio: false,
-        layout: {
-          padding: { top: 26, right: 20, bottom: 4, left: 4 },
-        },
+        layout: { padding: { top: 26, right: 20, bottom: 4, left: 4 } },
         animation: { duration: 250 },
         plugins: {
           legend: { display: false },
@@ -1210,9 +1605,10 @@
                   `${tr.tooltipValid}: ${fmtInt(r.n_valid)} · ${tr.tooltipMissing}: ${fmtInt(
                     r.n_missing
                   )}`,
+                  `${tr.tooltipVarPrefix}: ${ind.key} · anweight`,
                 ];
                 if (r.code === "UA") {
-                  lines.push(tr.uaBadge + ": " + "post-strat. = 1.00");
+                  lines.push(`${tr.uaBadge}: post-strat. = ${fmtNum(1, 2)}`);
                 }
                 return lines;
               },
@@ -1228,9 +1624,7 @@
             ticks: {
               color: PALETTE.inkMuted,
               font: { size: 11 },
-              callback(v) {
-                return isHigh ? `${v}%` : v;
-              },
+              callback: (v) => `${fmtAxisTick(v, 1)}${isHigh ? (state.lang === "fr" ? " %" : "%") : ""}`,
             },
             title: {
               display: true,
@@ -1242,23 +1636,17 @@
           y: {
             grid: { display: false },
             border: { color: "#c6cdd6" },
-            ticks: {
-              color: PALETTE.ink,
-              font: { size: 11.5 },
-              autoSkip: false,
-            },
+            ticks: { color: PALETTE.ink, font: { size: 11.5 }, autoSkip: false },
           },
         },
       },
       plugins: [essBenchmarkPlugin],
     });
 
-    // Render sortable table
     const sortCol = ["rank", "name", "value", "delta", "n_valid"].includes(state.essSort.col)
       ? state.essSort.col
       : "value";
     const sortDir = state.essSort.dir === "asc" ? 1 : -1;
-
     const sortedRows = [...rows].sort((a, b) => {
       if (sortCol === "name") return a.name.localeCompare(b.name, state.lang) * sortDir;
       return ((a[sortCol] ?? -Infinity) - (b[sortCol] ?? -Infinity)) * sortDir;
@@ -1316,6 +1704,7 @@
 
   function renderEssHincfel(ind) {
     const tr = t();
+    const pctUnit = state.lang === "fr" ? " %" : "%";
     const pooled = state.data.ess.pooled.hincfel_shares;
     const pooledCombined = +(pooled["1"] + pooled["2"]).toFixed(1);
 
@@ -1335,23 +1724,19 @@
     });
 
     const ranked = [...rows].sort((a, b) => b.combined - a.combined);
-    ranked.forEach((r, i) => {
-      r.rank = i + 1;
-    });
-
     const highest = ranked[0];
     const lowest = ranked[ranked.length - 1];
 
     els["kpi-ess-pooled-lbl"].textContent = tr.kpiComfortPlus;
-    els["kpi-ess-pooled-val"].textContent = `${fmtNum(pooledCombined, 1)}%`;
+    els["kpi-ess-pooled-val"].textContent = `${fmtNum(pooledCombined, 1)}${pctUnit}`;
     els["kpi-ess-pooled-meta"].textContent = tr.kpiPooledMeta;
 
     els["kpi-ess-max-lbl"].textContent = tr.kpiHighest;
-    els["kpi-ess-max-val"].textContent = `${fmtNum(highest.combined, 1)}%`;
+    els["kpi-ess-max-val"].textContent = `${fmtNum(highest.combined, 1)}${pctUnit}`;
     els["kpi-ess-max-meta"].textContent = `${highest.name} (${highest.code})`;
 
     els["kpi-ess-min-lbl"].textContent = tr.kpiLowest;
-    els["kpi-ess-min-val"].textContent = `${fmtNum(lowest.combined, 1)}%`;
+    els["kpi-ess-min-val"].textContent = `${fmtNum(lowest.combined, 1)}${pctUnit}`;
     els["kpi-ess-min-meta"].textContent = `${lowest.name} (${lowest.code})`;
 
     els["kpi-ess-n-lbl"].textContent = tr.kpiValidSample;
@@ -1378,9 +1763,7 @@
       ...ranked,
     ];
 
-    if (state.charts.ess) {
-      state.charts.ess.destroy();
-    }
+    if (state.charts.ess) state.charts.ess.destroy();
 
     const cats = [
       { key: "c1", code: "1", label: ind.categories["1"][state.lang] },
@@ -1428,10 +1811,10 @@
             callbacks: {
               title(items) {
                 const r = chartRows[items[0].dataIndex];
-                return `${r.name}${r.code === "UA" ? " *" : ""} (n=${fmtInt(r.n_valid)})`;
+                return `${r.name}${r.code === "UA" ? " *" : ""} (hincfel · n=${fmtInt(r.n_valid)})`;
               },
               label(item) {
-                return ` ${item.dataset.label}: ${fmtNum(item.raw, 1)}%`;
+                return ` ${item.dataset.label}: ${fmtNum(item.raw, 1)}${pctUnit}`;
               },
             },
           },
@@ -1446,7 +1829,7 @@
             ticks: {
               color: PALETTE.inkMuted,
               font: { size: 11 },
-              callback: (v) => `${v}%`,
+              callback: (v) => `${fmtAxisTick(v, 0)}${pctUnit}`,
             },
           },
           y: {
@@ -1454,12 +1837,8 @@
             grid: { display: false },
             border: { color: "#c6cdd6" },
             ticks: {
-              color: (ctx) =>
-                ctx.index === 0 ? PALETTE.navy : PALETTE.ink,
-              font: (ctx) => ({
-                size: 11.5,
-                weight: ctx.index === 0 ? "700" : "400",
-              }),
+              color: (ctx) => (ctx.index === 0 ? PALETTE.navy : PALETTE.ink),
+              font: (ctx) => ({ size: 11.5, weight: ctx.index === 0 ? "700" : "400" }),
               autoSkip: false,
             },
           },
@@ -1467,11 +1846,9 @@
       },
     });
 
-    // Sortable table for hincfel
     const allowed = ["name", "c1", "c2", "c3", "c4", "n_valid"];
     const sortCol = allowed.includes(state.essSort.col) ? state.essSort.col : "c1";
     const sortDir = state.essSort.dir === "asc" ? 1 : -1;
-
     const sortedRows = [...rows].sort((a, b) => {
       if (sortCol === "name") return a.name.localeCompare(b.name, state.lang) * sortDir;
       return ((a[sortCol] ?? -Infinity) - (b[sortCol] ?? -Infinity)) * sortDir;
@@ -1498,10 +1875,10 @@
 
     const benchRow = `<tr class="is-benchmark">
       <td>${escapeHtml(tr.pooledLabel)}</td>
-      <td class="num">${fmtNum(pooled["1"], 1)}%</td>
-      <td class="num">${fmtNum(pooled["2"], 1)}%</td>
-      <td class="num">${fmtNum(pooled["3"], 1)}%</td>
-      <td class="num">${fmtNum(pooled["4"], 1)}%</td>
+      <td class="num">${fmtNum(pooled["1"], 1)}${pctUnit}</td>
+      <td class="num">${fmtNum(pooled["2"], 1)}${pctUnit}</td>
+      <td class="num">${fmtNum(pooled["3"], 1)}${pctUnit}</td>
+      <td class="num">${fmtNum(pooled["4"], 1)}${pctUnit}</td>
       <td class="num">${fmtInt(pooled.n_valid)}</td>
     </tr>`;
 
@@ -1515,10 +1892,10 @@
             : "";
         return `<tr>
           <td><span class="code-chip">${r.code}</span>${escapeHtml(r.name)}${uaTag}</td>
-          <td class="num">${fmtNum(r.c1, 1)}%</td>
-          <td class="num">${fmtNum(r.c2, 1)}%</td>
-          <td class="num">${fmtNum(r.c3, 1)}%</td>
-          <td class="num">${fmtNum(r.c4, 1)}%</td>
+          <td class="num">${fmtNum(r.c1, 1)}${pctUnit}</td>
+          <td class="num">${fmtNum(r.c2, 1)}${pctUnit}</td>
+          <td class="num">${fmtNum(r.c3, 1)}${pctUnit}</td>
+          <td class="num">${fmtNum(r.c4, 1)}${pctUnit}</td>
           <td class="num">${fmtInt(r.n_valid)}</td>
         </tr>`;
       })
@@ -1529,8 +1906,7 @@
   }
 
   function bindTableSortHandlers() {
-    const buttons = els["ess-table-head"].querySelectorAll(".sort-btn");
-    buttons.forEach((btn) => {
+    els["ess-table-head"].querySelectorAll(".sort-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const col = btn.getAttribute("data-sort");
         if (state.essSort.col === col) {
@@ -1545,7 +1921,7 @@
   }
 
   // =========================================================================
-  // Tab 2 Rendering (Eurostat lfsa_ergacob)
+  // Tab 2 Rendering (Employment + EU-SILC Outcomes by Country of Birth)
   // =========================================================================
   function latestPoint(seriesObj, years) {
     if (!seriesObj) return null;
@@ -1559,22 +1935,57 @@
 
   function renderLfsTab() {
     const tr = t();
-    const lfs = state.data.lfs;
-    const years = lfs.years;
-    const geoSeries = lfs.series[state.lfsGeo]?.[state.lfsAge]?.[state.lfsSex];
-    if (!geoSeries) return;
+    const indKey = state.originIndicator;
+    const isLabor = indKey === "lfsa_ergacob";
+    const indDef = tr.originIndicators[indKey];
+    const isPps = indDef.unitType === "pps";
 
+    // Toggle dimension controls cleanly
+    els["lfs-age-group"].hidden = !isLabor;
+    els["lfs-sex-group"].hidden = !isLabor;
+    els["lfs-total-group"].hidden = !isLabor;
+    els["lfs-scope-group"].hidden = isLabor;
+
+    // Resolve data source & slice
+    const srcYears = isLabor ? state.data.lfs.years : state.data.silc.years;
+    const rawGeoSeries = isLabor
+      ? state.data.lfs.series[state.lfsGeo]?.[state.lfsAge]?.[state.lfsSex]
+      : state.data.silc.series[state.lfsGeo]?.[indKey];
+    if (!rawGeoSeries) return;
+
+    // Trim leading years where all plotted origin series are null
+    const originKeys = isLabor
+      ? ["TOTAL", "NAT", "FOR", "EU_FOR", "NON_EU_FOR"]
+      : ["NAT", "FOR", "EU_FOR", "NON_EU_FOR"];
+    let startIdx = 0;
+    if (!isLabor) {
+      for (let i = 0; i < srcYears.length; i++) {
+        if (originKeys.some((k) => rawGeoSeries[k]?.v[i] !== null && rawGeoSeries[k]?.v[i] !== undefined)) {
+          startIdx = i;
+          break;
+        }
+      }
+    }
+    const years = srcYears.slice(startIdx);
+    const sliceSeries = (k) => ({
+      v: rawGeoSeries[k].v.slice(startIdx),
+      f: rawGeoSeries[k].f.slice(startIdx),
+    });
+
+    const natSeries = sliceSeries("NAT");
+    const forSeries = sliceSeries("FOR");
+
+    const geoName = countryName(state.lfsGeo);
     const dims = state.data.meta.sources.lfs.dimensions;
-    const geoLabel = `${countryName(state.lfsGeo)} (${state.lfsGeo})`;
     const ageLabel = dims.ages[state.lfsAge][state.lang];
     const sexLabel = dims.sexes[state.lfsSex][state.lang];
 
-    // Latest available year KPIs
-    const natLatest = latestPoint(geoSeries.NAT, years);
-    const forLatest = latestPoint(geoSeries.FOR, years);
+    // KPIs
+    const natLatest = latestPoint(natSeries, years);
+    const forLatest = latestPoint(forSeries, years);
 
     if (natLatest) {
-      els["kpi-lfs-nat-val"].textContent = `${fmtNum(natLatest.value, 1)}%`;
+      els["kpi-lfs-nat-val"].textContent = fmtUnitVal(natLatest.value, indDef.unitType, indDef.unitLabel);
       els["kpi-lfs-nat-flags"].innerHTML = renderFlagBadges(natLatest.flag);
       els["kpi-lfs-nat-meta"].textContent = tr.kpiYearMeta(natLatest.year);
     } else {
@@ -1584,7 +1995,7 @@
     }
 
     if (forLatest) {
-      els["kpi-lfs-for-val"].textContent = `${fmtNum(forLatest.value, 1)}%`;
+      els["kpi-lfs-for-val"].textContent = fmtUnitVal(forLatest.value, indDef.unitType, indDef.unitLabel);
       els["kpi-lfs-for-flags"].innerHTML = renderFlagBadges(forLatest.flag);
       els["kpi-lfs-for-meta"].textContent = tr.kpiYearMeta(forLatest.year);
     } else {
@@ -1593,22 +2004,17 @@
       els["kpi-lfs-for-meta"].textContent = tr.kpiNoData;
     }
 
-    // Gap calculated strictly on the latest common year with both NAT and FOR
     let gapPoint = null;
     for (let i = years.length - 1; i >= 0; i--) {
-      const nVal = geoSeries.NAT.v[i];
-      const fVal = geoSeries.FOR.v[i];
+      const nVal = natSeries.v[i];
+      const fVal = forSeries.v[i];
       if (nVal !== null && fVal !== null) {
         const combinedFlags = Array.from(
-          new Set(
-            decodeFlagString(geoSeries.NAT.f[i]).concat(
-              decodeFlagString(geoSeries.FOR.f[i])
-            )
-          )
+          new Set(decodeFlagString(natSeries.f[i]).concat(decodeFlagString(forSeries.f[i])))
         ).join("");
         gapPoint = {
           year: years[i],
-          gap: +(nVal - fVal).toFixed(1),
+          gap: isPps ? Math.round(nVal - fVal) : +(nVal - fVal).toFixed(1),
           flags: combinedFlags,
         };
         break;
@@ -1616,49 +2022,52 @@
     }
 
     if (gapPoint) {
-      els["kpi-lfs-gap-val"].textContent = fmtDelta(gapPoint.gap, 1, " pp");
+      els["kpi-lfs-gap-val"].textContent = fmtUnitVal(
+        gapPoint.gap,
+        indDef.unitType,
+        ` ${indDef.gapUnit}`,
+        true
+      );
       els["kpi-lfs-gap-flags"].innerHTML = renderFlagBadges(gapPoint.flags);
-      els["kpi-lfs-gap-meta"].textContent = tr.kpiGapMeta(gapPoint.year);
+      els["kpi-lfs-gap-meta"].textContent = isPps
+        ? tr.kpiGapMetaPps(gapPoint.year)
+        : tr.kpiGapMetaPct(gapPoint.year);
     } else {
       els["kpi-lfs-gap-val"].textContent = "—";
       els["kpi-lfs-gap-flags"].innerHTML = "";
       els["kpi-lfs-gap-meta"].textContent = tr.kpiNoData;
     }
 
-    // Conditional quality-flag alert below KPIs
+    // Quality-note alert below KPIs
     const alertFlags = gapPoint ? decodeFlagString(gapPoint.flags) : [];
     if (alertFlags.length > 0 && gapPoint) {
       const desc = alertFlags.map((ch) => `${ch} (${flagLabel(ch)})`).join(" · ");
       els["lfs-flag-alert"].innerHTML =
-        `<strong>${escapeHtml(tr.lfsFlagAlertPrefix(gapPoint.year))}</strong>` +
+        `<strong>${escapeHtml(tr.originFlagAlertPrefix(gapPoint.year))}</strong>` +
         `${escapeHtml(desc)}`;
       els["lfs-flag-alert"].hidden = false;
     } else {
       els["lfs-flag-alert"].hidden = true;
     }
 
-    // Chart header
-    els["lfs-chart-title"].textContent = tr.lfsChartTitle(geoLabel, ageLabel, sexLabel);
-    els["lfs-chart-subtitle"].textContent = tr.lfsChartSub;
+    // Chart header & table subtitle
+    els["lfs-chart-title"].textContent = tr.originChartTitle(geoName, indDef.label);
+    els["lfs-chart-subtitle"].textContent = indDef.sub(ageLabel, sexLabel);
+    els["lfs-table-subtitle"].textContent = tr.originTableSub(indKey);
 
-    // Build datasets
+    // Datasets
     const seriesSpecs = [
       { key: "NAT", color: PALETTE.navy, dash: [], width: 2.5 },
       { key: "FOR", color: PALETTE.teal, dash: [], width: 2.3 },
       { key: "EU_FOR", color: PALETTE.slate, dash: [5, 3], width: 1.9 },
       { key: "NON_EU_FOR", color: PALETTE.amber, dash: [2, 3], width: 1.9 },
     ];
-    if (state.lfsShowTotal) {
-      seriesSpecs.unshift({
-        key: "TOTAL",
-        color: PALETTE.totalGray,
-        dash: [6, 4],
-        width: 1.6,
-      });
+    if (isLabor && state.lfsShowTotal) {
+      seriesSpecs.unshift({ key: "TOTAL", color: PALETTE.totalGray, dash: [6, 4], width: 1.6 });
     }
 
     const datasets = seriesSpecs.map((spec) => {
-      const s = geoSeries[spec.key];
+      const s = sliceSeries(spec.key);
       const flags = s.f;
       return {
         label: tr.seriesShort[spec.key],
@@ -1680,7 +2089,7 @@
       };
     });
 
-    // Build crisp custom HTML legend directly above the marker key
+    // Clickable HTML legend directly above the marker key
     els["lfs-legend"].innerHTML = seriesSpecs
       .map((spec) => {
         const isHidden = state.lfsHiddenSeries.has(spec.key);
@@ -1703,34 +2112,22 @@
       });
     });
 
-    if (state.charts.lfs) {
-      state.charts.lfs.destroy();
-    }
+    if (state.charts.lfs) state.charts.lfs.destroy();
 
     state.charts.lfs = new Chart(els["lfs-chart"].getContext("2d"), {
       type: "line",
-      data: {
-        labels: years.map(String),
-        datasets,
-      },
+      data: { labels: years.map(String), datasets },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         animation: { duration: 220 },
-        interaction: {
-          mode: "index",
-          intersect: false,
-        },
-        layout: {
-          padding: { top: 8, right: 14, bottom: 4, left: 4 },
-        },
+        interaction: { mode: "index", intersect: false },
+        layout: { padding: { top: 8, right: 14, bottom: 4, left: 4 } },
         plugins: {
-          legend: {
-            display: false,
-          },
+          legend: { display: false },
           lfsBreakLines: {
             years,
-            breakYears: [2005, 2021],
+            breakYears: isLabor ? [2005, 2021] : [],
             labelFn: tr.breakLabel,
           },
           tooltip: {
@@ -1741,18 +2138,25 @@
             cornerRadius: 4,
             callbacks: {
               title(items) {
-                return `${geoLabel} — ${items[0].label}`;
+                return `${geoName} (${state.lfsGeo}) — ${items[0].label}`;
               },
               label(item) {
                 const ds = item.dataset;
                 const val = item.raw;
                 if (val === null || val === undefined) {
-                  return ` ${ds.label}: —`;
+                  return ` ${ds.label} (${ds.seriesKey}): —`;
                 }
                 const f = ds.rawFlags[item.dataIndex] || "";
                 const fDesc = describeFlagsInline(f);
                 const flagSuffix = fDesc ? `  [${fDesc}]` : "";
-                return ` ${ds.label}: ${fmtNum(val, 1)}%${flagSuffix}`;
+                return ` ${ds.label} (${ds.seriesKey}): ${fmtUnitVal(
+                  val,
+                  indDef.unitType,
+                  indDef.unitLabel
+                )}${flagSuffix}`;
+              },
+              footer() {
+                return `${tr.tooltipVarPrefix}: ${indKey}`;
               },
             },
           },
@@ -1770,18 +2174,21 @@
             },
           },
           y: {
-            suggestedMin: 35,
-            suggestedMax: 90,
+            suggestedMin: isPps ? undefined : isLabor ? 35 : 0,
+            suggestedMax: isPps ? undefined : isLabor ? 90 : undefined,
             grid: { color: PALETTE.grid },
             border: { color: "#c6cdd6" },
             ticks: {
               color: PALETTE.inkMuted,
               font: { size: 11 },
-              callback: (v) => `${v}%`,
+              callback: (v) =>
+                isPps
+                  ? `${fmtInt(v)}`
+                  : `${fmtAxisTick(v, 1)}${state.lang === "fr" ? " %" : "%"}`,
             },
             title: {
               display: true,
-              text: tr.lfsChartYAxis,
+              text: indDef.yAxis,
               color: PALETTE.inkMuted,
               font: { size: 11, weight: "600" },
             },
@@ -1791,52 +2198,61 @@
       plugins: [lfsBreakPlugin],
     });
 
-    // Annual table (most recent years first)
+    // Annual table (most recent first)
+    const gapHeader = isPps ? tr.colGapPps : tr.colGapPct;
     els["lfs-table-head"].innerHTML = `<tr>
       <th class="num">${escapeHtml(tr.colYear)}</th>
-      <th class="num">TOTAL</th>
-      <th class="num">NAT</th>
-      <th class="num">FOR</th>
-      <th class="num">EU_FOR</th>
-      <th class="num">NON_EU_FOR</th>
-      <th class="num">${escapeHtml(tr.colGap)}</th>
-      <th>${escapeHtml(tr.colFlags)}</th>
+      ${isLabor ? `<th class="num">${escapeHtml(tr.colTotalShort)}</th>` : ""}
+      <th class="num">${escapeHtml(tr.colNatShort)}</th>
+      <th class="num">${escapeHtml(tr.colForShort)}</th>
+      <th class="num">${escapeHtml(tr.colEuForShort)}</th>
+      <th class="num">${escapeHtml(tr.colNonEuShort)}</th>
+      <th class="num">${escapeHtml(gapHeader)}</th>
+      <th>${escapeHtml(tr.colNotes)}</th>
     </tr>`;
 
     const bodyRows = [];
+    const totalSeries = isLabor ? sliceSeries("TOTAL") : null;
+    const euForSeries = sliceSeries("EU_FOR");
+    const nonEuSeries = sliceSeries("NON_EU_FOR");
+
     for (let i = years.length - 1; i >= 0; i--) {
-      const vt = geoSeries.TOTAL.v[i];
-      const vn = geoSeries.NAT.v[i];
-      const vf = geoSeries.FOR.v[i];
-      const ve = geoSeries.EU_FOR.v[i];
-      const vne = geoSeries.NON_EU_FOR.v[i];
-      if (vt === null && vn === null && vf === null && ve === null && vne === null) {
-        continue;
-      }
-      const gap = vn !== null && vf !== null ? +(vn - vf).toFixed(1) : null;
-      const fn = geoSeries.NAT.f[i] || "";
-      const ff = geoSeries.FOR.f[i] || "";
-      const flagsCell =
+      const vt = totalSeries ? totalSeries.v[i] : null;
+      const vn = natSeries.v[i];
+      const vf = forSeries.v[i];
+      const ve = euForSeries.v[i];
+      const vne = nonEuSeries.v[i];
+      if (vt === null && vn === null && vf === null && ve === null && vne === null) continue;
+
+      const gap =
+        vn !== null && vf !== null
+          ? isPps
+            ? Math.round(vn - vf)
+            : +(vn - vf).toFixed(1)
+          : null;
+      const fn = natSeries.f[i] || "";
+      const ff = forSeries.f[i] || "";
+      const notesCell =
         fn || ff
           ? `${renderFlagBadges(fn) || "—"} / ${renderFlagBadges(ff) || "—"}`
-          : `<span style="color:#657285;font-size:0.78rem;">${escapeHtml(tr.flagClean)}</span>`;
+          : `<span style="color:#657285;font-size:0.78rem;">${escapeHtml(tr.noteClean)}</span>`;
 
       bodyRows.push(`<tr>
         <td class="num"><strong>${years[i]}</strong></td>
-        <td class="num">${vt !== null ? `${fmtNum(vt, 1)}%` : "—"}</td>
-        <td class="num">${vn !== null ? `${fmtNum(vn, 1)}%` : "—"}</td>
-        <td class="num">${vf !== null ? `${fmtNum(vf, 1)}%` : "—"}</td>
-        <td class="num">${ve !== null ? `${fmtNum(ve, 1)}%` : "—"}</td>
-        <td class="num">${vne !== null ? `${fmtNum(vne, 1)}%` : "—"}</td>
-        <td class="num">${gap !== null ? fmtDelta(gap, 1, "") : "—"}</td>
-        <td>${flagsCell}</td>
+        ${isLabor ? `<td class="num">${fmtUnitVal(vt, indDef.unitType, indDef.unitLabel)}</td>` : ""}
+        <td class="num">${fmtUnitVal(vn, indDef.unitType, indDef.unitLabel)}</td>
+        <td class="num">${fmtUnitVal(vf, indDef.unitType, indDef.unitLabel)}</td>
+        <td class="num">${fmtUnitVal(ve, indDef.unitType, indDef.unitLabel)}</td>
+        <td class="num">${fmtUnitVal(vne, indDef.unitType, indDef.unitLabel)}</td>
+        <td class="num">${gap !== null ? fmtUnitVal(gap, indDef.unitType, "", true) : "—"}</td>
+        <td>${notesCell}</td>
       </tr>`);
     }
     els["lfs-table-body"].innerHTML = bodyRows.join("");
   }
 
   // =========================================================================
-  // Tab 3 Rendering (Cross-Dataset: ESS11 vs. Eurostat)
+  // Tab 3 Rendering (Perceptions vs. Macro Context)
   // =========================================================================
   function computeOlsAndCorr(points) {
     const n = points.length;
@@ -1863,64 +2279,87 @@
     const slope = sxy / sxx;
     const intercept = meanY - slope * meanX;
     const r = sxy / Math.sqrt(sxx * syy);
-    const r2 = r * r;
-    return { n, slope, intercept, r, r2 };
+    return { n, slope, intercept, r, r2: r * r };
+  }
+
+  function combineFlags(...flagStrs) {
+    const set = new Set();
+    for (const s of flagStrs) {
+      for (const ch of decodeFlagString(s)) set.add(ch);
+    }
+    return Array.from(set).sort().join("");
+  }
+
+  function getCrossXPoint(code, xKey, effYear) {
+    if (["tec00114", "tps00098", "ilc_di12", "edat_lfse_03"].includes(xKey)) {
+      const yIdx = state.data.macro.years.indexOf(effYear);
+      const s = state.data.macro.series[code]?.[xKey];
+      if (!s || yIdx === -1 || s.v[yIdx] === null || s.v[yIdx] === undefined) return null;
+      return { value: s.v[yIdx], flag: s.f[yIdx] || "" };
+    }
+    if (xKey === "AROPE_GAP") {
+      const yIdx = state.data.silc.years.indexOf(effYear);
+      const ind = state.data.silc.series[code]?.ilc_peps06n;
+      if (!ind || yIdx === -1) return null;
+      const fv = ind.FOR.v[yIdx];
+      const nv = ind.NAT.v[yIdx];
+      if (fv === null || nv === null) return null;
+      return { value: +(fv - nv).toFixed(1), flag: combineFlags(ind.FOR.f[yIdx], ind.NAT.f[yIdx]) };
+    }
+    if (xKey === "INC_GAP") {
+      const yIdx = state.data.silc.years.indexOf(effYear);
+      const ind = state.data.silc.series[code]?.ilc_di16;
+      if (!ind || yIdx === -1) return null;
+      const nv = ind.NAT.v[yIdx];
+      const fv = ind.FOR.v[yIdx];
+      if (nv === null || fv === null) return null;
+      return { value: Math.round(nv - fv), flag: combineFlags(ind.NAT.f[yIdx], ind.FOR.f[yIdx]) };
+    }
+    const yIdx = state.data.lfs.years.indexOf(effYear);
+    const geoSeries = state.data.lfs.series[code]?.["Y20-64"]?.["T"];
+    if (!geoSeries || yIdx === -1) return null;
+    if (xKey === "GAP") {
+      const nv = geoSeries.NAT.v[yIdx];
+      const fv = geoSeries.FOR.v[yIdx];
+      if (nv === null || fv === null) return null;
+      return { value: +(nv - fv).toFixed(1), flag: combineFlags(geoSeries.NAT.f[yIdx], geoSeries.FOR.f[yIdx]) };
+    }
+    const s = geoSeries[xKey];
+    if (!s || s.v[yIdx] === null || s.v[yIdx] === undefined) return null;
+    return { value: s.v[yIdx], flag: s.f[yIdx] || "" };
   }
 
   function renderCrossTab() {
     const tr = t();
     const xKey = state.crossX;
+    const xDef = tr.crossXDefs[xKey];
     const yKey = state.crossY;
-    const year = state.crossYear;
     const yInd = indicatorInfo(yKey);
-    const yearIdx = state.data.lfs.years.indexOf(year);
-    const metaCountries = state.data.meta.countries;
+    const reqYear = state.crossYear;
 
+    // Graceful fallback for tps00098 when user selects 2025 (latest available is 2024)
+    let effYear = reqYear;
+    if (xKey === "tps00098" && reqYear > 2024) {
+      effYear = 2024;
+      els["cross-year-notice"].textContent = tr.crossYearFallback(reqYear, effYear);
+      els["cross-year-notice"].hidden = false;
+    } else {
+      els["cross-year-notice"].hidden = true;
+    }
+
+    const metaCountries = state.data.meta.countries;
     const matched = [];
     const excluded = [];
 
     for (const c of state.data.ess.countries) {
       const code = c.code;
       const info = metaCountries[code];
-      if (!info || info.is_aggregate) continue; // Strictly exclude aggregates
+      if (!info || info.is_aggregate) continue;
 
       const yObj = c.means[yKey];
       const yVal = yObj ? yObj.mean : null;
-      if (!info.in_lfs || yearIdx === -1 || yVal === null) {
-        excluded.push(code);
-        continue;
-      }
-
-      const geoSeries = state.data.lfs.series[code]?.["Y20-64"]?.["T"];
-      if (!geoSeries) {
-        excluded.push(code);
-        continue;
-      }
-
-      let xVal = null;
-      let xFlag = "";
-      if (xKey === "GAP") {
-        const nv = geoSeries.NAT.v[yearIdx];
-        const fv = geoSeries.FOR.v[yearIdx];
-        if (nv !== null && fv !== null) {
-          xVal = +(nv - fv).toFixed(1);
-          xFlag = Array.from(
-            new Set(
-              decodeFlagString(geoSeries.NAT.f[yearIdx]).concat(
-                decodeFlagString(geoSeries.FOR.f[yearIdx])
-              )
-            )
-          ).join("");
-        }
-      } else {
-        const s = geoSeries[xKey];
-        if (s && s.v[yearIdx] !== null && s.v[yearIdx] !== undefined) {
-          xVal = s.v[yearIdx];
-          xFlag = s.f[yearIdx] || "";
-        }
-      }
-
-      if (xVal === null) {
+      const xPoint = yVal !== null ? getCrossXPoint(code, xKey, effYear) : null;
+      if (!xPoint) {
         excluded.push(code);
         continue;
       }
@@ -1928,9 +2367,9 @@
       matched.push({
         code,
         name: countryName(code),
-        x: xVal,
+        x: xPoint.value,
         y: yVal,
-        flag: xFlag,
+        flag: xPoint.flag,
         n_valid: yObj.n_valid,
         fieldwork: c.fieldwork,
       });
@@ -1944,19 +2383,14 @@
 
     const stats = computeOlsAndCorr(matched);
 
-    // KPIs
     els["kpi-cross-n-val"].textContent = fmtInt(matched.length);
-    els["kpi-cross-n-meta"].textContent = tr.kpiCrossNMeta(
-      state.data.ess.countries.length
-    );
+    els["kpi-cross-n-meta"].textContent = tr.kpiCrossNMeta(state.data.ess.countries.length);
 
     if (stats) {
       els["kpi-cross-r-val"].textContent = fmtDelta(stats.r, 2, "");
-      els["kpi-cross-r-meta"].textContent = tr.kpiCrossRMeta(year);
+      els["kpi-cross-r-meta"].textContent = tr.kpiCrossRMeta(effYear);
       els["kpi-cross-r2-val"].textContent = fmtNum(stats.r2, 2);
-      els["kpi-cross-r2-meta"].textContent = tr.kpiCrossR2Meta(
-        fmtNum(stats.r2 * 100, 0)
-      );
+      els["kpi-cross-r2-meta"].textContent = tr.kpiCrossR2Meta(fmtNum(stats.r2 * 100, 0));
     } else {
       els["kpi-cross-r-val"].textContent = "—";
       els["kpi-cross-r-meta"].textContent = tr.kpiCrossInsufficient;
@@ -1964,37 +2398,31 @@
       els["kpi-cross-r2-meta"].textContent = tr.kpiCrossInsufficient;
     }
 
-    // Header & footnotes
-    const xLabel = tr.crossXOptions[xKey];
-    const yLabel = `${yInd[state.lang]} (${yKey})`;
-    els["cross-chart-title"].textContent = tr.crossChartTitle(
-      yInd[state.lang],
-      xLabel
-    );
-    els["cross-chart-subtitle"].textContent = tr.crossChartSub(year);
-    els["cross-table-subtitle"].textContent = tr.crossTableSub(year);
+    els["cross-chart-title"].textContent = tr.crossChartTitle(yInd[state.lang], xDef.label);
+    els["cross-chart-subtitle"].textContent = tr.crossChartSub(effYear);
+    els["cross-table-subtitle"].textContent = tr.crossTableSub(effYear, xDef.source, yKey);
 
     if (excluded.length > 0) {
       const sortedExcl = [...excluded].sort();
       els["cross-excluded-note"].textContent =
-        tr.crossExcludedPrefix(year) +
+        tr.crossExcludedPrefix(effYear) +
         sortedExcl.map((c) => `${countryName(c)} (${c})`).join(", ") +
         ".";
     } else {
       els["cross-excluded-note"].textContent = tr.crossExcludedNone;
     }
 
-    // Compute clean padded X/Y extents and OLS trendline endpoints
     const xs = matched.map((p) => p.x);
     const ys = matched.map((p) => p.y);
     const minX = xs.length ? Math.min(...xs) : 0;
     const maxX = xs.length ? Math.max(...xs) : 100;
     const minY = ys.length ? Math.min(...ys) : 0;
     const maxY = ys.length ? Math.max(...ys) : 10;
-    const padX = Math.max(2, (maxX - minX) * 0.09);
+    const spanX = Math.max(1, maxX - minX);
+    const padX = spanX * 0.09;
     const padY = Math.max(0.35, (maxY - minY) * 0.12);
-    const axisMinX = Math.floor((minX - padX) * 10) / 10;
-    const axisMaxX = Math.ceil((maxX + padX) * 10) / 10;
+    const axisMinX = xDef.unitType === "pps" ? Math.floor((minX - padX) / 500) * 500 : Math.floor((minX - padX) * 10) / 10;
+    const axisMaxX = xDef.unitType === "pps" ? Math.ceil((maxX + padX) / 500) * 500 : Math.ceil((maxX + padX) * 10) / 10;
     const axisMinY = Math.max(0, Math.floor((minY - padY) * 10) / 10);
     const axisMaxY = Math.min(10, Math.ceil((maxY + padY) * 10) / 10);
 
@@ -2007,11 +2435,7 @@
         pointRadius: matched.map((p) => (p.code === activeHighlight ? 7.5 : 5.2)),
         pointHoverRadius: 9,
         pointBackgroundColor: matched.map((p) =>
-          p.code === activeHighlight
-            ? PALETTE.amber
-            : p.flag
-            ? "#ffffff"
-            : PALETTE.navy
+          p.code === activeHighlight ? PALETTE.amber : p.flag ? "#ffffff" : PALETTE.navy
         ),
         pointBorderColor: matched.map((p) =>
           p.code === activeHighlight ? "#ffffff" : PALETTE.navy
@@ -2023,10 +2447,9 @@
     ];
 
     if (stats) {
-      const signStr = stats.intercept >= 0 ? `+ ${fmtNum(stats.intercept, 2)}` : `− ${fmtNum(Math.abs(stats.intercept), 2)}`;
       datasets.push({
         type: "line",
-        label: tr.crossOlsLabel(fmtNum(stats.slope, 3), signStr),
+        label: tr.crossKeyOls,
         order: 2,
         data: [
           { x: axisMinX, y: stats.slope * axisMinX + stats.intercept },
@@ -2042,11 +2465,8 @@
       });
     }
 
-    if (state.charts.cross) {
-      state.charts.cross.destroy();
-    }
+    if (state.charts.cross) state.charts.cross.destroy();
 
-    const xUnit = xKey === "GAP" ? " pp" : "%";
     state.charts.cross = new Chart(els["cross-chart"].getContext("2d"), {
       type: "scatter",
       data: { datasets },
@@ -2054,24 +2474,17 @@
         responsive: true,
         maintainAspectRatio: false,
         animation: { duration: 220 },
-        layout: {
-          padding: { top: 14, right: 20, bottom: 4, left: 4 },
-        },
+        layout: { padding: { top: 14, right: 20, bottom: 4, left: 4 } },
         plugins: {
           legend: { display: false },
-          scatterIsoLabels: {
-            points: matched,
-            highlight: activeHighlight,
-          },
+          scatterIsoLabels: { points: matched, highlight: activeHighlight },
           tooltip: {
             backgroundColor: "#142033",
             titleFont: { size: 12.5, weight: "700" },
             bodyFont: { size: 12 },
             padding: 11,
             cornerRadius: 4,
-            filter(item) {
-              return item.datasetIndex === 0;
-            },
+            filter: (item) => item.datasetIndex === 0,
             callbacks: {
               title(items) {
                 const p = matched[items[0].dataIndex];
@@ -2082,10 +2495,8 @@
                 const fDesc = describeFlagsInline(p.flag);
                 const flagTxt = fDesc ? ` [${fDesc}]` : "";
                 return [
-                  ` ${tr.crossColX(xKey)}: ${
-                    xKey === "GAP" ? fmtDelta(p.x, 1, xUnit) : `${fmtNum(p.x, 1)}${xUnit}`
-                  }${flagTxt}`,
-                  ` ${yLabel}: ${fmtNum(p.y, 2)} (${tr.tooltipValid}=${fmtInt(p.n_valid)})`,
+                  ` ${xDef.short}: ${fmtUnitVal(p.x, xDef.unitType, xDef.unitLabel, xDef.signed)}${flagTxt}`,
+                  ` ${yInd[state.lang]}: ${fmtNum(p.y, 2)} (${tr.tooltipValid}=${fmtInt(p.n_valid)})`,
                 ];
               },
               afterLabel(item) {
@@ -2094,8 +2505,9 @@
                 if (p.fieldwork && p.fieldwork[0] && p.fieldwork[1]) {
                   lines.push(` ${tr.crossFieldwork}: ${p.fieldwork[0]} – ${p.fieldwork[1]}`);
                 }
+                lines.push(` ${tr.crossSourceLabel}: ${xDef.source} · ESS11 ${yKey}`);
                 if (p.code === "UA") {
-                  lines.push(` ${tr.uaBadge}: post-strat. = 1.00`);
+                  lines.push(` ${tr.uaBadge}: post-strat. = ${fmtNum(1, 2)}`);
                 }
                 return lines;
               },
@@ -2112,11 +2524,16 @@
             ticks: {
               color: PALETTE.inkMuted,
               font: { size: 11 },
-              callback: (v) => (xKey === "GAP" ? `${v} pp` : `${v}%`),
+              callback(v) {
+                if (xDef.unitType === "pps") return fmtInt(v);
+                if (xDef.unitType === "pct2") return `${fmtAxisTick(v, 1)}${state.lang === "fr" ? " %" : "%"}`;
+                if (xDef.unitType === "pct") return `${fmtAxisTick(v, 1)}${xDef.unitLabel}`;
+                return fmtAxisTick(v, 1);
+              },
             },
             title: {
               display: true,
-              text: xLabel,
+              text: xDef.axis,
               color: PALETTE.inkMuted,
               font: { size: 11.5, weight: "600" },
             },
@@ -2130,10 +2547,11 @@
             ticks: {
               color: PALETTE.inkMuted,
               font: { size: 11 },
+              callback: (v) => fmtAxisTick(v, 1),
             },
             title: {
               display: true,
-              text: yLabel,
+              text: `${yInd[state.lang]} (0–10)`,
               color: PALETTE.inkMuted,
               font: { size: 11.5, weight: "600" },
             },
@@ -2143,7 +2561,6 @@
       plugins: [scatterLabelsPlugin],
     });
 
-    // Render compact sortable table
     const sortCol = ["name", "x", "y", "n_valid"].includes(state.crossSort.col)
       ? state.crossSort.col
       : "x";
@@ -2165,15 +2582,14 @@
 
     els["cross-table-head"].innerHTML = `<tr>
       ${sortBtn("name", tr.colCountry, false)}
-      ${sortBtn("x", tr.crossColX(xKey), true)}
-      ${sortBtn("y", tr.crossColY(yKey), true)}
+      ${sortBtn("x", xDef.short, true)}
+      ${sortBtn("y", yInd[state.lang], true)}
       ${sortBtn("n_valid", tr.colValid, true)}
     </tr>`;
 
     els["cross-table-body"].innerHTML = sorted
       .map((p) => {
         const hiCls = p.code === activeHighlight ? "is-benchmark" : "";
-        const xStr = xKey === "GAP" ? fmtDelta(p.x, 1, " pp") : `${fmtNum(p.x, 1)}%`;
         const badges = renderFlagBadges(p.flag);
         const uaTag =
           p.code === "UA"
@@ -2183,7 +2599,7 @@
             : "";
         return `<tr class="${hiCls}">
           <td><span class="code-chip">${p.code}</span>${escapeHtml(p.name)}${uaTag}</td>
-          <td class="num"><strong>${xStr}</strong> ${badges}</td>
+          <td class="num"><strong>${fmtUnitVal(p.x, xDef.unitType, xDef.unitLabel, xDef.signed)}</strong> ${badges}</td>
           <td class="num"><strong>${fmtNum(p.y, 2)}</strong></td>
           <td class="num">${fmtInt(p.n_valid)}</td>
         </tr>`;
@@ -2202,6 +2618,246 @@
         renderCrossTab();
       });
     });
+  }
+
+  // =========================================================================
+  // Export Controls (PNG & UTF-8 BOM CSV)
+  // =========================================================================
+  function getActiveTabIndex() {
+    if (state.activeTab === "ess") return 1;
+    if (state.activeTab === "lfs") return 2;
+    return 3;
+  }
+
+  function triggerDownload(url, filename) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = String(text || "").split(/\s+/);
+    let line = "";
+    let curY = y;
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line ? `${line} ${words[i]}` : words[i];
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        ctx.fillText(line, x, curY);
+        line = words[i];
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, curY);
+      curY += lineHeight;
+    }
+    return curY;
+  }
+
+  async function exportActiveTabPng() {
+    if (!state.data.meta) return;
+    const tabNum = getActiveTabIndex();
+    const filename = `eu-pulse-tab${tabNum}-${state.lang}.png`;
+
+    if (typeof html2canvas === "function") {
+      els["btn-export-png"].disabled = true;
+      document.body.classList.add("is-capturing");
+      const methDetails = document.querySelector(".methodology-card");
+      const wasMethOpen = methDetails ? methDetails.open : false;
+      if (methDetails) methDetails.open = true;
+      try {
+        const canvas = await html2canvas(document.body, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#f4f5f7",
+          logging: false,
+          windowWidth: Math.max(document.documentElement.scrollWidth, 1180),
+          ignoreElements(el) {
+            if (!el || !el.classList) return false;
+            return (
+              el.classList.contains("export-toolbar") ||
+              el.classList.contains("lang-toggle") ||
+              (el.classList.contains("tab-panel") && el.hidden)
+            );
+          },
+        });
+        triggerDownload(canvas.toDataURL("image/png"), filename);
+        return;
+      } catch (err) {
+        console.warn("html2canvas capture failed, using fallback renderer:", err);
+      } finally {
+        if (methDetails) methDetails.open = wasMethOpen;
+        document.body.classList.remove("is-capturing");
+        els["btn-export-png"].disabled = false;
+      }
+    }
+
+    // Fallback pure-Canvas renderer if CDN html2canvas is unavailable
+    const chart = state.charts[state.activeTab];
+    const srcCanvas = chart ? chart.canvas : null;
+    if (!srcCanvas) return;
+
+    const panel = document.getElementById(`panel-${state.activeTab}`);
+    const kpiCards = Array.from(panel.querySelectorAll(".kpi-card"));
+    const titleEl = panel.querySelector(".card-title");
+    const subEl = panel.querySelector(".card-subtitle");
+
+    const W = 1140;
+    const padX = 36;
+    const innerW = W - padX * 2;
+    const scale = 2;
+
+    // Measure header & chart height dynamically
+    const probe = document.createElement("canvas").getContext("2d");
+    probe.font = "400 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    const subText = subEl ? subEl.textContent.trim() : "";
+    const subLinesEst = Math.max(1, Math.ceil(probe.measureText(subText).width / innerW));
+
+    const headerTop = 28;
+    const kpiTop = headerTop + 62 + subLinesEst * 19 + 14;
+    const kpiH = 88;
+    const chartTop = kpiTop + kpiH + 22;
+    const chartAspect = srcCanvas.height / Math.max(1, srcCanvas.width);
+    const chartDrawW = innerW;
+    const chartDrawH = Math.round(chartDrawW * chartAspect);
+    const footerH = 38;
+    const H = chartTop + chartDrawH + footerH + 18;
+
+    const out = document.createElement("canvas");
+    out.width = W * scale;
+    out.height = H * scale;
+    const ctx = out.getContext("2d");
+    ctx.scale(scale, scale);
+
+    // Background & top institutional accent bar
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = PALETTE.navy;
+    ctx.fillRect(0, 0, W, 5);
+
+    // Kicker + Title + Subtitle
+    ctx.fillStyle = PALETTE.navy;
+    ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.textBaseline = "top";
+    ctx.fillText(`${t().title.toUpperCase()} · 0${tabNum}`, padX, headerTop);
+
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = "700 22px Georgia, 'Times New Roman', serif";
+    ctx.fillText(titleEl ? titleEl.textContent.trim() : t().title, padX, headerTop + 18);
+
+    ctx.fillStyle = "#435166";
+    ctx.font = "400 13.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    wrapCanvasText(ctx, subText, padX, headerTop + 49, innerW, 19);
+
+    // KPI Cards
+    const nKpi = kpiCards.length;
+    const gap = 14;
+    const cardW = (innerW - gap * (nKpi - 1)) / Math.max(1, nKpi);
+    kpiCards.forEach((card, i) => {
+      const cx = padX + i * (cardW + gap);
+      const cy = kpiTop;
+      const topColor = getComputedStyle(card).borderTopColor || "#c6cdd6";
+
+      ctx.fillStyle = "#f8f9fb";
+      ctx.strokeStyle = "#dfe3e8";
+      ctx.lineWidth = 1;
+      ctx.fillRect(cx, cy, cardW, kpiH);
+      ctx.strokeRect(cx, cy, cardW, kpiH);
+
+      ctx.fillStyle = topColor;
+      ctx.fillRect(cx, cy, cardW, 3);
+
+      const lbl = card.querySelector(".kpi-label")?.textContent.trim() || "";
+      const val = card.querySelector(".kpi-value")?.textContent.trim() || "—";
+      const meta = card.querySelector(".kpi-meta")?.textContent.trim() || "";
+
+      ctx.fillStyle = "#657285";
+      ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(lbl.toUpperCase(), cx + 12, cy + 12, cardW - 24);
+
+      ctx.fillStyle = PALETTE.ink;
+      ctx.font = "700 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(val, cx + 12, cy + 31, cardW - 24);
+
+      ctx.fillStyle = "#435166";
+      ctx.font = "400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(meta, cx + 12, cy + 62, cardW - 24);
+    });
+
+    // Chart.js canvas
+    ctx.drawImage(srcCanvas, padX, chartTop, chartDrawW, chartDrawH);
+
+    // Subtle footer attribution
+    ctx.strokeStyle = "#dfe3e8";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, H - footerH);
+    ctx.lineTo(W - padX, H - footerH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#657285";
+    ctx.font = "400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(t().footerMeta(state.data.meta.generated_at), padX, H - footerH + 12);
+
+    triggerDownload(out.toDataURL("image/png"), filename);
+  }
+
+  function exportActiveTabPdf() {
+    if (!state.data.meta) return;
+    window.print();
+  }
+
+  function csvEscape(val) {
+    const s = String(val ?? "").replace(/\s+/g, " ").trim();
+    if (/[",\n\r]/.test(s)) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  }
+
+  function exportActiveTabCsv() {
+    if (!state.data.meta) return;
+    const tabNum = getActiveTabIndex();
+    const tableId =
+      state.activeTab === "ess"
+        ? "ess-table"
+        : state.activeTab === "lfs"
+        ? "lfs-table"
+        : "cross-table";
+    const table = document.getElementById(tableId);
+    if (!table) return;
+
+    const rows = [];
+    const headRow = table.querySelector("thead tr");
+    if (headRow) {
+      const headers = Array.from(headRow.querySelectorAll("th")).map((th) => {
+        const clone = th.cloneNode(true);
+        clone.querySelectorAll(".sort-arrow").forEach((el) => el.remove());
+        return csvEscape(clone.textContent);
+      });
+      rows.push(headers.join(","));
+    }
+
+    table.querySelectorAll("tbody tr").forEach((trEl) => {
+      const cells = Array.from(trEl.querySelectorAll("td")).map((td) => {
+        const parts = Array.from(td.childNodes)
+          .map((n) => n.textContent.trim())
+          .filter(Boolean);
+        return csvEscape(parts.join(" "));
+      });
+      if (cells.length) rows.push(cells.join(","));
+    });
+
+    const csvContent = "\uFEFF" + rows.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    triggerDownload(url, `eu-pulse-tab${tabNum}-${state.lang}.csv`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // =========================================================================
@@ -2227,13 +2883,9 @@
     els["panel-cross"].hidden = !isCross;
     els["panel-cross"].classList.toggle("is-active", isCross);
 
-    if (isEss) {
-      renderEssTab();
-    } else if (isLfs) {
-      renderLfsTab();
-    } else {
-      renderCrossTab();
-    }
+    if (isEss) renderEssTab();
+    else if (isLfs) renderLfsTab();
+    else renderCrossTab();
   }
 
   function setLanguage(lang) {
@@ -2246,13 +2898,9 @@
     });
     if (!state.data.meta) return;
     applyTranslations();
-    if (state.activeTab === "ess") {
-      renderEssTab();
-    } else if (state.activeTab === "lfs") {
-      renderLfsTab();
-    } else {
-      renderCrossTab();
-    }
+    if (state.activeTab === "ess") renderEssTab();
+    else if (state.activeTab === "lfs") renderLfsTab();
+    else renderCrossTab();
   }
 
   function bindEvents() {
@@ -2263,6 +2911,9 @@
     els["tab-ess"].addEventListener("click", () => setActiveTab("ess"));
     els["tab-lfs"].addEventListener("click", () => setActiveTab("lfs"));
     els["tab-cross"].addEventListener("click", () => setActiveTab("cross"));
+    els["btn-export-png"].addEventListener("click", exportActiveTabPng);
+    els["btn-export-pdf"].addEventListener("click", exportActiveTabPdf);
+    els["btn-export-csv"].addEventListener("click", exportActiveTabCsv);
 
     els["ess-indicator"].addEventListener("change", (e) => {
       state.essIndicator = e.target.value;
@@ -2282,6 +2933,12 @@
       });
     });
 
+    els["lfs-indicator"].addEventListener("change", (e) => {
+      state.originIndicator = e.target.value;
+      state.lfsHiddenSeries.clear();
+      populateLfsSelects();
+      renderLfsTab();
+    });
     els["lfs-geo"].addEventListener("change", (e) => {
       state.lfsGeo = e.target.value;
       renderLfsTab();
@@ -2330,29 +2987,36 @@
       return;
     }
 
-    // Institutional defaults for Chart.js
     Chart.defaults.font.family =
       '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
     Chart.defaults.color = PALETTE.inkSecondary;
 
     try {
-      const [metaRes, essRes, lfsRes] = await Promise.all([
+      const [metaRes, essRes, lfsRes, macroRes, silcRes] = await Promise.all([
         fetch("./data/processed/metadata.json"),
         fetch("./data/processed/ess11_country_summary.json"),
         fetch("./data/processed/lfsa_ergacob_summary.json"),
+        fetch("./data/processed/eurostat_macro_summary.json"),
+        fetch("./data/processed/eurostat_silc_origin_summary.json"),
       ]);
-      if (!metaRes.ok || !essRes.ok || !lfsRes.ok) {
-        throw new Error(`HTTP error loading data (${metaRes.status}/${essRes.status}/${lfsRes.status})`);
+      if (!metaRes.ok || !essRes.ok || !lfsRes.ok || !macroRes.ok || !silcRes.ok) {
+        throw new Error(
+          `HTTP error loading data (${metaRes.status}/${essRes.status}/${lfsRes.status}/${macroRes.status}/${silcRes.status})`
+        );
       }
-      const [meta, ess, lfs] = await Promise.all([
+      const [meta, ess, lfs, macro, silc] = await Promise.all([
         metaRes.json(),
         essRes.json(),
         lfsRes.json(),
+        macroRes.json(),
+        silcRes.json(),
       ]);
 
       state.data.meta = meta;
       state.data.ess = ess;
       state.data.lfs = lfs;
+      state.data.macro = macro;
+      state.data.silc = silc;
 
       els["status-banner"].hidden = true;
       applyTranslations();

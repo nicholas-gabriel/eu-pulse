@@ -1,89 +1,84 @@
 # European Pulse (`eu-pulse`)
 
-A neutral, empirical, bilingual (`EN / FR`) static web dashboard exploring country-level public perceptions and labor-market outcomes across Europe using official institutional datasets.
+A neutral, empirical, bilingual (`EN / FR`) static web dashboard exploring country-level public perceptions, labor-market and living-condition outcomes by country of birth, and macro socio-economic context across Europe using official institutional datasets.
 
-Built as a lightweight, transparent portfolio project suitable for corporate, banking, HR, and policy review—requiring **no backend server, no database, no build step, and no runtime `node_modules`**.
+Built as a transparent portfolio project suitable for corporate, banking, HR, and policy review—requiring **no backend server, no database, no build step, and no runtime `node_modules`**.
 
 ## What It Shows
 
 1. **Tab 01 — Public Perceptions & Institutional Trust (ESS Round 11)**
    - Weighted country-level indicators across 30 participating countries (trust in parliament, courts, police, politicians, parties, and the European Parliament; satisfaction with the economy, government, democracy, life, happiness, interpersonal trust, education, and health services).
-   - Toggle between **Weighted Mean (0–10)** and **% High (7–10)**, with a vertical reference line for the population-weighted 30-country benchmark.
-   - Dedicated **100% stacked horizontal bar chart** for household income comfort (`hincfel`).
+   - Toggle between **Weighted Mean (0–10)** and **% High (7–10)** with a vertical reference line for the population-weighted 30-country benchmark, plus a **100% stacked bar chart** for household income comfort (`hincfel`).
    - Collapsible, sortable country comparison table with valid sample sizes (`n_valid`) and codebook caveats.
 
-2. **Tab 02 — Employment Rates by Country of Birth (Eurostat `lfsa_ergacob`)**
-   - Annual employment rates (1995–2025) across 36 countries plus `EU27` and `EA21` regional aggregates.
-   - Filter by **Country/Aggregate**, **Age Band** (`Y20-64` default, `Y15-64`, `Y15-24`, `Y25-54`, `Y55-64`), **Sex** (`T`, `M`, `F`), and optional **TOTAL** reference line.
-   - Latest-year KPI cards (`NAT`, `FOR`, and `NAT − FOR` gap in percentage points) with Eurostat quality flags (`b`, `d`, `u`) surfaced directly on numbers, chart markers, and tooltips.
-   - Clickable series legend, clear solid/hollow dot key, and non-overlapping vertical markers for major EU-LFS breaks (2005 and 2021).
+2. **Tab 02 — Outcomes by Origin (Eurostat EU-LFS & EU-SILC)**
+   - Switch between **Employment rate** (`lfsa_ergacob`, 1995–2025) and four adult (18+, Total) EU-SILC living-condition indicators: **At risk of poverty or social exclusion** (`ilc_peps06n`), **At-risk-of-poverty rate** (`ilc_li32`), **Median equivalised income in PPS** (`ilc_di16`), and **In-work poverty rate** (`ilc_iw16`).
+   - Native-born vs. foreign-born KPI cards and gap (`pp` for percentages, `PPS`/`SPA` for income) with dynamic control scoping (`Adults 18+ · Total` badge for EU-SILC), clickable series legend, solid/hollow quality-note markers, and vertical guides for major EU-LFS breaks (2005 and 2021).
+   - Collapsible annual time-series table.
 
-3. **Tab 03 — Cross-Dataset Analysis (Perceptions vs. Labor)**
-   - Country-level scatter plot crossing Eurostat `Y20-64`, `Total` metrics (`TOTAL`, `NAT`, `FOR`, `GAP`, `NON_EU_FOR`) for `2023`, `2024` (default), or `2025` against ESS11 `0–10` weighted means.
-   - Strictly excludes `EU27` and `EA21` aggregates from matching and regression; lists excluded ESS11 countries explicitly beneath the chart for full sample-size transparency.
-   - Computes Pearson `r`, `R²`, and an OLS linear trendline in browser JavaScript, with an optional highlighted country and collapsible sortable data table.
+3. **Tab 03 — Perceptions vs. Macro Context (ESS11 vs. Eurostat)**
+   - Country-level scatter plot crossing ESS11 `0–10` weighted means against grouped **Macro & Social Context** indicators (`tec00114`, `tps00098`, `ilc_di12`, `edat_lfse_03`) and **Labor Market & Origin Gaps** (`lfsa_ergacob`, `ilc_peps06n` gap, `ilc_di16` income gap).
+   - Defaults to **2024** (aligning with ESS11 2023–2024 fieldwork and `tps00098`'s latest release), with automatic graceful fallback to 2024 if 2025 is chosen for `tps00098`.
+   - Strictly excludes `EU27` and `EA21` aggregates from matching and OLS regression; lists excluded ESS11 countries explicitly beneath the chart for full sample-size transparency.
 
 ## Data Sources & Citations
 
-Raw institutional files are **excluded from Git** via `.gitignore` (`data/raw/`) to keep the repository lightweight. To reproduce the processed datasets from scratch, download the original files from their official portals and place them in `data/raw/`:
+Raw institutional files are **excluded from Git** via `.gitignore` (`data/raw/`). To reproduce the processed datasets, download the official exports into `data/raw/`:
 
-| Dataset | Local Filename | Official Source / Portal |
-| --- | --- | --- |
-| **European Social Survey, Round 11** (integrated file, edition 4.3, fieldwork 2023–2024) | `ESS11e04_3.csv` + `ESS11e04_3 codebook.html` | DOI: [`10.21338/ess11e04_3`](https://doi.org/10.21338/ess11e04_3) · [ESS Data Portal](https://ess.sikt.no/) |
-| **Eurostat EU-LFS `lfsa_ergacob`** (employment rates by sex, age, and country of birth, 1995–2025) | `lfsa_ergacob_linear.csv` | [`ESTAT:LFSA_ERGACOB(1.0)`](https://ec.europa.eu/eurostat/databrowser/view/lfsa_ergacob/default/table) · linear/tidy CSV export |
+| Domain | Dataset Code | Local File | Official Source |
+| --- | --- | --- | --- |
+| Public perceptions | `ESS11e04_3` (ed. 4.3, 2023–2024) | `ESS11e04_3.csv` + `codebook.html` | DOI: [`10.21338/ess11e04_3`](https://doi.org/10.21338/ess11e04_3) · [ESS Data Portal](https://ess.sikt.no/) |
+| Employment by origin | `lfsa_ergacob` (1995–2025) | `lfsa_ergacob_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/lfsa_ergacob/default/table) |
+| GDP per capita (PPS) | `tec00114` (2014–2025) | `tec00114_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/tec00114/default/table) |
+| Social protection (% GDP) | `tps00098` (2013–2024) | `tps00098_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/tps00098/default/table) |
+| Income inequality (Gini) | `ilc_di12` (2003–2025) | `ilc_di12_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/ilc_di12/default/table) |
+| Tertiary attainment (25–64) | `edat_lfse_03` (1992–2025) | `edat_lfse_03_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_03/default/table) |
+| Poverty/exclusion (AROPE) | `ilc_peps06n` (2015–2025) | `ilc_peps06n_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/ilc_peps06n/default/table) |
+| At-risk-of-poverty (AROP) | `ilc_li32` (2015–2025) | `ilc_li32_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/ilc_li32/default/table) |
+| Median income (PPS) | `ilc_di16` (2003–2025) | `ilc_di16_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/ilc_di16/default/table) |
+| In-work poverty | `ilc_iw16` (2003–2025) | `ilc_iw16_linear.csv` | [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/view/ilc_iw16/default/table) |
 
-## Methodology & Statistical Safeguards
+## Methodology & Safeguards
 
-- **ESS11 Weighting:** All country and pooled European averages use `anweight` (`= pspwght × pweight`), cross-checked against all 50,116 rows (max absolute difference `6.12e-07`). The pooled benchmark is therefore population-weighted across all 30 participating countries.
-- **Missing-Value Handling:** Strict numeric range filtering retains `0–10` for scale items (excluding `77` Refusal, `88` Don't know, `99` No answer) and `1–4` for `hincfel` (excluding `7`, `8`, `9`). Blank or out-of-range responses are excluded from averages and counted in `n_missing`.
-- **Ukraine (`UA`) Caveat:** Per the ESS11 codebook, post-stratification adjustment in `pspwght`/`anweight` is set to `1.00` for all Ukrainian respondents, and `pweight` is based on January 2022 population statistics. Surfaced as a caveat badge and footnote in the UI.
-- **Eurostat Quality Flags:** Every observation retains its official Eurostat `OBS_FLAG` (`b` = break in series, notably in **2005** and **2021**; `d` = definition differs; `u` = low reliability). The redundant `EU27 (all)` and `No response` country-of-birth series are excluded from the processed output.
-- **Cross-Dataset Interpretation:** Tab 3 displays **ecological correlations across country aggregates only**—patterns do not imply individual-level causation.
-- **Neutral Scope:** Country-level aggregates only; no individual-level views, no sub-national mapping, no scoring/gamification, and no third-party tracking.
+- **ESS11 Weighting & Missing Codes:** Uses `anweight` (`= pspwght × pweight`, verified max diff `6.12e-07` across 50,116 rows). Strict numeric range filtering retains `0–10` (excluding `77`, `88`, `99`) and `1–4` for `hincfel` (excluding `7`, `8`, `9`). *% High* = weighted share selecting `7–10`.
+- **Ukraine (`UA`) Caveat:** Per the ESS11 codebook, post-stratification adjustment is set to `1.00` for all cases and `pweight` uses January 2022 population statistics.
+- **Eurostat Quality Notes:** All official flags are preserved and visually marked: `b` (break in series, notably EU-LFS 2005 and 2021), `d` (definition differs), `e` (estimated), `p` (provisional), and `u` (low reliability). Historical rolling EU/EA aggregates and `EU28`/`EU27(2007–2013)` origin splits are excluded to avoid duplication.
+- **Cross-Dataset & Fiscal Scope:** Tab 3 reports **ecological correlations across countries only** (not individual-level causation). National social protection expenditure (`tps00098`) is a macro country-level aggregate and does **not** measure individual or origin-group net fiscal contributions.
+- **Neutrality:** Country-level aggregates only; no individual records, no sub-national mapping, no scoring/gamification, and no tracking.
 
 ## Repository Structure
 
 ```text
 eu-pulse/
-├── index.html                        # Static 3-tab dashboard shell (loads Chart.js 4.6.4 via jsDelivr)
+├── index.html                        # Static 3-tab dashboard (Chart.js 4.6.4 via jsDelivr)
 ├── styles.css                        # Editorial light-mode responsive stylesheet
-├── app.js                            # Vanilla JS state, EN/FR i18n, Chart.js plugins, OLS/Pearson stats
+├── app.js                            # Vanilla JS, EN/FR i18n, locale-aware axes, OLS/Pearson stats
 ├── scripts/
 │   └── build_data.py                 # Reproducible Python stdlib ETL (data/raw/ → data/processed/)
 ├── sql/
-│   ├── 01_ess11_country_summary.sql  # DuckDB/PostgreSQL reference query mirroring ESS11 ETL
-│   └── 02_lfsa_ergacob_summary.sql   # DuckDB/PostgreSQL reference query mirroring Eurostat ETL
+│   ├── 01_ess11_country_summary.sql  # DuckDB/PostgreSQL mirror query for ESS11
+│   ├── 02_lfsa_ergacob_summary.sql   # DuckDB/PostgreSQL mirror query for EU-LFS employment
+│   └── 03_eurostat_macro_and_silc.sql# DuckDB/PostgreSQL mirror query for Macro & EU-SILC origin
 ├── data/
-│   ├── processed/                    # Pre-aggregated JSON files consumed by frontend (~858 KB total)
+│   ├── processed/                    # Pre-aggregated JSON payloads (~991 KB total)
 │   │   ├── metadata.json
 │   │   ├── ess11_country_summary.json
-│   │   └── lfsa_ergacob_summary.json
+│   │   ├── lfsa_ergacob_summary.json
+│   │   ├── eurostat_macro_summary.json
+│   │   └── eurostat_silc_origin_summary.json
 │   └── raw/                          # Ignored via .gitignore (not committed)
 ├── .gitignore
-├── plan_eu_pulse.md
 └── README.md
 ```
 
-## Run Locally
-
-Because the dashboard loads `./data/processed/*.json` via `fetch()`, serve the directory over HTTP rather than opening `index.html` directly via `file://`:
+## Run Locally & Rebuild Data
 
 ```powershell
+# Preview locally (use `py -m http.server 8000` if `python` points to the Store alias)
 python -m http.server 8000
-```
 
-Then open **`http://localhost:8000`** in your browser. *(On Windows, if `python` points to the Microsoft Store alias, use `py -m http.server 8000`.)*
-
-## Rebuild Processed Data (Optional)
-
-With the raw CSV files placed in `data/raw/`, regenerate the three JSON summaries using Python's standard library (no external packages required):
-
-```powershell
+# Rebuild all 5 JSON summaries from data/raw/ (stdlib only, no pip packages required)
 python scripts/build_data.py
 ```
 
-The script validates geography mapping (`38` mapped Eurostat geos, `0` unmapped), checks for duplicate keys, verifies `anweight == pspwght × pweight`, and outputs compact JSON files totaling **~858 KB** (well under GitHub Pages static size limits).
-
-## Deployment
-
-This project is ready for direct static deployment on **GitHub Pages** or **Vercel** from the repository root with zero build configuration required.
+Open **`http://localhost:8000`** in your browser. Ready for direct static deployment on **GitHub Pages** or **Vercel** with zero build configuration.

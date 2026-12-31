@@ -143,8 +143,51 @@ body {
 
 .tab-bar-inner {
   display: flex;
+  align-items: center;
   gap: 0.25rem;
   overflow-x: auto;
+}
+
+.export-toolbar {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-left: 0.75rem;
+  flex-shrink: 0;
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.36rem 0.72rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--accent-navy);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.export-btn:hover {
+  background: var(--accent-navy-soft);
+  border-color: var(--accent-navy);
+}
+
+.export-btn:focus-visible {
+  outline: 2px solid var(--accent-navy);
+  outline-offset: 2px;
+}
+
+.export-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .tab-btn {
@@ -257,6 +300,29 @@ body {
   min-width: auto;
   justify-content: flex-end;
   padding-bottom: 0.42rem;
+}
+
+.control-scope {
+  min-width: auto;
+  justify-content: flex-end;
+}
+
+.control-group[hidden] {
+  display: none;
+}
+
+.scope-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-navy-soft);
+  border: 1px solid #c5d3e3;
+  color: var(--accent-navy);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .control-label {
@@ -451,6 +517,18 @@ body {
   background: var(--accent-brick-soft);
   color: var(--accent-brick);
   border: 1px solid #f2c0bc;
+}
+
+.badge-flag-e {
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+  border: 1px solid #a9d9d2;
+}
+
+.badge-flag-p {
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
 }
 
 .badge-caveat {
@@ -825,8 +903,8 @@ details[open] > .details-summary {
 
 .methodology-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 1.8rem;
   padding: 1.25rem 1.35rem;
   font-size: 0.84rem;
   color: var(--ink-secondary);
@@ -898,6 +976,17 @@ details[open] > .details-summary {
     padding-block: 1.15rem 1rem;
   }
 
+  .tab-bar-inner {
+    flex-wrap: wrap;
+    padding-bottom: 0.4rem;
+  }
+
+  .export-toolbar {
+    margin-left: 0;
+    padding-left: 0.25rem;
+    padding-top: 0.25rem;
+  }
+
   .kpi-grid-4,
   .kpi-grid-3 {
     grid-template-columns: 1fr;
@@ -934,5 +1023,110 @@ details[open] > .details-summary {
 
   .chart-legend-note {
     text-align: left;
+  }
+}
+
+/* Temporary capture state for full-tab 2x PNG export */
+body.is-capturing .data-table thead th {
+  position: static !important;
+}
+
+body.is-capturing .table-scroll {
+  overflow: visible !important;
+}
+
+/* Print / Export PDF View */
+@page {
+  size: auto;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .accent-bar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .lang-toggle,
+  .export-toolbar,
+  .tab-btn:not(.is-active),
+  .status-banner {
+    display: none !important;
+  }
+
+  .site-header,
+  .tab-bar,
+  .card,
+  .kpi-card,
+  .controls-card {
+    box-shadow: none !important;
+  }
+
+  .tab-bar {
+    background: transparent;
+    border-top: 0;
+  }
+
+  .tab-btn.is-active {
+    padding-left: 0;
+    border-bottom: 2px solid var(--accent-navy);
+  }
+
+  .main-content {
+    padding-block: 1rem 0;
+  }
+
+  .kpi-grid,
+  .kpi-card,
+  .controls-card,
+  .chart-card,
+  .eco-callout,
+  .card-footnote,
+  .table-details,
+  .methodology-section,
+  .methodology-card,
+  .meth-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table-details,
+  .methodology-card {
+    overflow: visible !important;
+  }
+
+  .chart-wrap,
+  .chart-wrap-ess,
+  .chart-wrap-lfs,
+  .chart-wrap-cross {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .chart-wrap canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+  }
+
+  .eco-callout,
+  .card-footnote {
+    position: static;
+    clear: both;
+    margin-top: 0.9rem;
+  }
+
+  .table-scroll {
+    overflow: visible !important;
+  }
+
+  .data-table thead th {
+    position: static !important;
   }
 }

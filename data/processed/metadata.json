@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30",
+  "generated_at": "2026-12-31",
   "sources": {
     "ess11": {
       "dataset": "ESS11e04_3",
@@ -35,13 +35,21 @@
           "en": "Break in time series",
           "fr": "Rupture de série"
         },
-        "u": {
-          "en": "Low reliability",
-          "fr": "Faible fiabilité"
-        },
         "d": {
           "en": "Definition differs",
           "fr": "Définition différente"
+        },
+        "e": {
+          "en": "Estimated",
+          "fr": "Estimé"
+        },
+        "p": {
+          "en": "Provisional",
+          "fr": "Provisoire"
+        },
+        "u": {
+          "en": "Low reliability",
+          "fr": "Faible fiabilité"
         }
       },
       "dimensions": {
@@ -105,14 +113,221 @@
         }
       },
       "note": "Excludes 'No response' and the redundant 'EU27 (all)' country-of-birth series to keep outputs focused on native vs. foreign-born comparisons. Major break-in-series ('b') transitions occur in 2005 and 2021."
+    },
+    "macro": {
+      "years": [
+        2010,
+        2025
+      ],
+      "geo_count": 45,
+      "unmapped_geos": 0,
+      "duplicate_keys": 0,
+      "indicators": {
+        "tec00114": {
+          "en": "GDP per capita in PPS",
+          "fr": "PIB par habitant en SPA",
+          "unit": "Index (EU27 = 100)",
+          "unit_fr": "Indice (UE27 = 100)",
+          "decimals": 1,
+          "filter_desc": "indic_ppp = PPS_EU27_2020=100; ppp_cat18 = Gross domestic product",
+          "dataflow": "ESTAT:TEC00114(1.0)",
+          "last_update": "17/12/26 11:00:00",
+          "years": [
+            2014,
+            2025
+          ],
+          "flags_present": [
+            "p"
+          ]
+        },
+        "tps00098": {
+          "en": "Social protection expenditure",
+          "fr": "Dépenses de protection sociale",
+          "unit": "% of GDP",
+          "unit_fr": "% du PIB",
+          "decimals": 2,
+          "filter_desc": "unit = Percentage of GDP; spdeps = Total",
+          "dataflow": "ESTAT:TPS00098(1.0)",
+          "last_update": "15/12/26 11:00:00",
+          "years": [
+            2013,
+            2024
+          ],
+          "flags_present": [
+            "b",
+            "p"
+          ]
+        },
+        "ilc_di12": {
+          "en": "Gini coefficient (income inequality)",
+          "fr": "Coefficient de Gini (inégalités de revenus)",
+          "unit": "Scale 0–100",
+          "unit_fr": "Échelle 0–100",
+          "decimals": 1,
+          "filter_desc": "age = Total; statinfo = Gini coefficient (scale 0–100)",
+          "dataflow": "ESTAT:ILC_DI12(1.0)",
+          "last_update": "12/11/26 23:00:00",
+          "years": [
+            2010,
+            2025
+          ],
+          "flags_present": [
+            "b",
+            "p"
+          ]
+        },
+        "edat_lfse_03": {
+          "en": "Tertiary educational attainment (25–64)",
+          "fr": "Diplômés de l'enseignement supérieur (25–64 ans)",
+          "unit": "%",
+          "unit_fr": "%",
+          "decimals": 1,
+          "filter_desc": "isced11 = ED5-8; age = From 25 to 64 years; sex = Total; unit = Percentage",
+          "dataflow": "ESTAT:EDAT_LFSE_03(1.0)",
+          "last_update": "10/12/26 23:00:00",
+          "years": [
+            2010,
+            2025
+          ],
+          "flags_present": [
+            "b",
+            "u"
+          ]
+        }
+      }
+    },
+    "silc_origin": {
+      "years": [
+        2010,
+        2025
+      ],
+      "age": "Y_GE18",
+      "sex": "T",
+      "geo_count": 39,
+      "unmapped_geos": 0,
+      "duplicate_keys": 0,
+      "indicators": {
+        "ilc_peps06n": {
+          "en": "At risk of poverty or social exclusion (AROPE)",
+          "fr": "Risque de pauvreté ou d'exclusion sociale (AROPE)",
+          "unit": "%",
+          "unit_fr": "%",
+          "decimals": 1,
+          "filter_desc": "unit = Percentage; age = 18 years or over; sex = Total",
+          "dataflow": "ESTAT:ILC_PEPS06N(1.0)",
+          "last_update": "08/12/26 23:00:00",
+          "years": [
+            2015,
+            2025
+          ],
+          "flags_present": [
+            "b",
+            "p",
+            "u"
+          ]
+        },
+        "ilc_li32": {
+          "en": "At-risk-of-poverty rate (AROP)",
+          "fr": "Taux de risque de pauvreté (AROP)",
+          "unit": "%",
+          "unit_fr": "%",
+          "decimals": 1,
+          "filter_desc": "unit = Percentage; rskpovth = Below 60% median; age = 18 years or over; sex = Total",
+          "dataflow": "ESTAT:ILC_LI32(1.0)",
+          "last_update": "08/12/26 23:00:00",
+          "years": [
+            2015,
+            2025
+          ],
+          "flags_present": [
+            "b",
+            "p",
+            "u"
+          ]
+        },
+        "ilc_di16": {
+          "en": "Median equivalised net income (PPS)",
+          "fr": "Revenu net équivalent médian (SPA)",
+          "unit": "PPS",
+          "unit_fr": "SPA",
+          "decimals": 0,
+          "filter_desc": "unit = Purchasing power standard (PPS); statinfo = Median equivalised income; age = 18 years or over; sex = Total",
+          "dataflow": "ESTAT:ILC_DI16(1.0)",
+          "last_update": "08/12/26 23:00:00",
+          "years": [
+            2010,
+            2025
+          ],
+          "flags_present": [
+            "b",
+            "e",
+            "p",
+            "u"
+          ]
+        },
+        "ilc_iw16": {
+          "en": "In-work at-risk-of-poverty rate",
+          "fr": "Taux de pauvreté des travailleurs",
+          "unit": "%",
+          "unit_fr": "%",
+          "decimals": 1,
+          "filter_desc": "unit = Percentage; age = 18 years or over; sex = Total",
+          "dataflow": "ESTAT:ILC_IW16(1.0)",
+          "last_update": "08/12/26 23:00:00",
+          "years": [
+            2010,
+            2025
+          ],
+          "flags_present": [
+            "b",
+            "e",
+            "p",
+            "u"
+          ]
+        }
+      },
+      "note": "Uses canonical EU27-2020 origin definitions (NAT, FOR, EU_FOR, NON_EU_FOR); historical EU28/EU27(2007-2013) origin splits and rolling historical EU/EA aggregates are excluded to avoid duplication. No TOTAL origin row exists in these four Eurostat origin-split tables."
+    }
+  },
+  "eurostat_flags": {
+    "b": {
+      "en": "Break in time series",
+      "fr": "Rupture de série"
+    },
+    "d": {
+      "en": "Definition differs",
+      "fr": "Définition différente"
+    },
+    "e": {
+      "en": "Estimated",
+      "fr": "Estimé"
+    },
+    "p": {
+      "en": "Provisional",
+      "fr": "Provisoire"
+    },
+    "u": {
+      "en": "Low reliability",
+      "fr": "Faible fiabilité"
     }
   },
   "countries": {
+    "AL": {
+      "en": "Albania",
+      "fr": "Albanie",
+      "in_ess": false,
+      "in_lfs": false,
+      "in_macro": true,
+      "in_silc": true,
+      "is_aggregate": false
+    },
     "AT": {
       "en": "Austria",
       "fr": "Autriche",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "BA": {
@@ -120,6 +335,8 @@
       "fr": "Bosnie-Herzégovine",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": false,
       "is_aggregate": false
     },
     "BE": {
@@ -127,6 +344,8 @@
       "fr": "Belgique",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "BG": {
@@ -134,6 +353,8 @@
       "fr": "Bulgarie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "CH": {
@@ -141,6 +362,8 @@
       "fr": "Suisse",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "CY": {
@@ -148,6 +371,8 @@
       "fr": "Chypre",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "CZ": {
@@ -155,6 +380,8 @@
       "fr": "Tchéquie",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "DE": {
@@ -162,6 +389,8 @@
       "fr": "Allemagne",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "DK": {
@@ -169,6 +398,8 @@
       "fr": "Danemark",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "EA21": {
@@ -176,6 +407,8 @@
       "fr": "Zone euro (21)",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": true
     },
     "EE": {
@@ -183,6 +416,8 @@
       "fr": "Estonie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "ES": {
@@ -190,6 +425,8 @@
       "fr": "Espagne",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "EU27": {
@@ -197,6 +434,8 @@
       "fr": "Union européenne (27)",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": true
     },
     "FI": {
@@ -204,6 +443,8 @@
       "fr": "Finlande",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "FR": {
@@ -211,6 +452,8 @@
       "fr": "France",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "GB": {
@@ -218,6 +461,17 @@
       "fr": "Royaume-Uni",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
+      "is_aggregate": false
+    },
+    "GE": {
+      "en": "Georgia",
+      "fr": "Géorgie",
+      "in_ess": false,
+      "in_lfs": false,
+      "in_macro": true,
+      "in_silc": false,
       "is_aggregate": false
     },
     "GR": {
@@ -225,6 +479,8 @@
       "fr": "Grèce",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "HR": {
@@ -232,6 +488,8 @@
       "fr": "Croatie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "HU": {
@@ -239,6 +497,8 @@
       "fr": "Hongrie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "IE": {
@@ -246,6 +506,8 @@
       "fr": "Irlande",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "IL": {
@@ -253,6 +515,8 @@
       "fr": "Israël",
       "in_ess": true,
       "in_lfs": false,
+      "in_macro": false,
+      "in_silc": false,
       "is_aggregate": false
     },
     "IS": {
@@ -260,6 +524,8 @@
       "fr": "Islande",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "IT": {
@@ -267,6 +533,17 @@
       "fr": "Italie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
+      "is_aggregate": false
+    },
+    "JP": {
+      "en": "Japan",
+      "fr": "Japon",
+      "in_ess": false,
+      "in_lfs": false,
+      "in_macro": true,
+      "in_silc": false,
       "is_aggregate": false
     },
     "LT": {
@@ -274,6 +551,8 @@
       "fr": "Lituanie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "LU": {
@@ -281,6 +560,8 @@
       "fr": "Luxembourg",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "LV": {
@@ -288,6 +569,17 @@
       "fr": "Lettonie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
+      "is_aggregate": false
+    },
+    "MD": {
+      "en": "Moldova",
+      "fr": "Moldavie",
+      "in_ess": false,
+      "in_lfs": false,
+      "in_macro": true,
+      "in_silc": false,
       "is_aggregate": false
     },
     "ME": {
@@ -295,6 +587,8 @@
       "fr": "Monténégro",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "MK": {
@@ -302,6 +596,8 @@
       "fr": "Macédoine du Nord",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "MT": {
@@ -309,6 +605,8 @@
       "fr": "Malte",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "NL": {
@@ -316,6 +614,8 @@
       "fr": "Pays-Bas",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "NO": {
@@ -323,6 +623,8 @@
       "fr": "Norvège",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "PL": {
@@ -330,6 +632,8 @@
       "fr": "Pologne",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "PT": {
@@ -337,6 +641,8 @@
       "fr": "Portugal",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "RO": {
@@ -344,6 +650,8 @@
       "fr": "Roumanie",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "RS": {
@@ -351,6 +659,8 @@
       "fr": "Serbie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "SE": {
@@ -358,6 +668,8 @@
       "fr": "Suède",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "SI": {
@@ -365,6 +677,8 @@
       "fr": "Slovénie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "SK": {
@@ -372,6 +686,8 @@
       "fr": "Slovaquie",
       "in_ess": true,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "TR": {
@@ -379,6 +695,8 @@
       "fr": "Turquie",
       "in_ess": false,
       "in_lfs": true,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     },
     "UA": {
@@ -386,6 +704,26 @@
       "fr": "Ukraine",
       "in_ess": true,
       "in_lfs": false,
+      "in_macro": true,
+      "in_silc": false,
+      "is_aggregate": false
+    },
+    "US": {
+      "en": "United States",
+      "fr": "États-Unis",
+      "in_ess": false,
+      "in_lfs": false,
+      "in_macro": true,
+      "in_silc": false,
+      "is_aggregate": false
+    },
+    "XK": {
+      "en": "Kosovo*",
+      "fr": "Kosovo*",
+      "in_ess": false,
+      "in_lfs": false,
+      "in_macro": true,
+      "in_silc": true,
       "is_aggregate": false
     }
   },
