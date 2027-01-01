@@ -2,8 +2,6 @@
 
 A neutral, empirical, bilingual (`EN / FR`) static web dashboard exploring country-level public perceptions, labor-market and living-condition outcomes by country of birth, and macro socio-economic context across Europe using official institutional datasets.
 
-Built as a transparent portfolio project suitable for corporate, banking, HR, and policy review—requiring **no backend server, no database, no build step, and no runtime `node_modules`**.
-
 ## What It Shows
 
 1. **Tab 01 — Public Perceptions & Institutional Trust (ESS Round 11)**
